@@ -1,15 +1,15 @@
-import React, { useState } from 'react'
-import PropTypes from 'prop-types'
-import styled from 'styled-components'
-import { CloseOutlined } from '@ant-design/icons'
-import { AssignReviewers as UIAssignReviewers , grid, th } from '@coko/client'
-import { profileOptions } from '../../utilities'
-import { ReviewSummary } from '../review'
-import { Modal, Button } from '../common'
+import React, { useState } from "react";
+import PropTypes from "prop-types";
+import styled from "styled-components";
+import { CloseOutlined } from "@ant-design/icons";
+import { AssignReviewers as UIAssignReviewers, grid, th } from "@coko/client";
+import { profileOptions } from "../../utilities";
+import { ReviewSummary } from "../review";
+import { Modal, Button } from "../common";
 
 const SubmittedReview = styled.section`
   background-color: white;
-  border-left: 1px solid ${th('colorBorder')};
+  border-left: 1px solid ${th("colorBorder")};
   height: 100%;
   max-height: 100%;
   overflow: auto;
@@ -23,15 +23,25 @@ const SubmittedReview = styled.section`
   @media (max-width: 600px) {
     width: 100%;
   }
-`
+`;
 
 const CloseBtn = styled(Button)`
   border: none;
   position: absolute;
   right: ${grid(4)};
-`
+`;
 
 const StyledAssignReviewers = styled(UIAssignReviewers)`
+  && {
+    button {
+      box-shadow: none;
+      padding-block: 0;
+      span {
+        line-height: 30px;
+      }
+    }
+  }
+
   div:nth-child(3) {
     overflow-x: auto;
   }
@@ -52,53 +62,51 @@ const StyledAssignReviewers = styled(UIAssignReviewers)`
     max-width: unset;
     white-space: nowrap;
   }
-`
+`;
 
 const additionalSearchFields = [
   {
-    label: 'Assessment Training',
-    value: 'assessmentTraining',
+    label: "Assessment Training",
+    value: "assessmentTraining",
   },
   {
-    label: 'Language Training',
-    value: 'languageTraining',
+    label: "Language Training",
+    value: "languageTraining",
   },
   {
-    label: 'Topics',
-    value: 'topics',
-    items: profileOptions.topics.map(t => t.label),
+    label: "Topics",
+    value: "topics",
+    items: profileOptions.topics.map((t) => t.label),
   },
-]
+];
 
-const ModalContext = React.createContext(null)
-const ModalHeader = Modal.header
-const ModalFooter = Modal.footer
+const ModalContext = React.createContext(null);
+const ModalHeader = Modal.header;
+const ModalFooter = Modal.footer;
 
-const AssignReviewers = props => {
-  const {
-    amountOfReviewers,
-    automate,
-    canInviteMore,
-    onAddReviewers,
-    onAmountOfReviewersChange,
-    onAutomationChange,
-    onClickInvite,
-    onClickRemoveRow,
-    onClickRevokeInvitation,
-    onSearch,
-    onTableChange,
-    reviewerPool,
-    searchPlaceholder,
-  } = props
+const AssignReviewers = ({
+  amountOfReviewers,
+  automate,
+  canInviteMore,
+  onAddReviewers,
+  onAmountOfReviewersChange,
+  onAutomationChange,
+  onClickInvite,
+  onClickRemoveRow,
+  onClickRevokeInvitation,
+  onSearch,
+  onTableChange,
+  reviewerPool,
+  searchPlaceholder = "",
+}) => {
+  const [modal, contextHolder] = Modal.useModal();
+  const [showReview, setShowReview] = useState(null);
 
-  const [modal, contextHolder] = Modal.useModal()
-  const [showReview, setShowReview] = useState(null)
-
-  const handleClickRemoveRow = id => {
-    const reviewerToRemove = reviewerPool.find(r => r.id === id)
+  const handleClickRemoveRow = (id) => {
+    const reviewerToRemove = reviewerPool.find((r) => r.id === id);
 
     if (reviewerToRemove.acceptedInvitation) {
-      const warningModal = modal.warning()
+      const warningModal = modal.warning();
       warningModal.update({
         title: <ModalHeader>Remove reviewer?</ModalHeader>,
         content: (
@@ -115,8 +123,8 @@ const AssignReviewers = props => {
             <Button
               autoFocus
               onClick={() => {
-                onClickRemoveRow(id)
-                warningModal.destroy()
+                onClickRemoveRow(id);
+                warningModal.destroy();
               }}
               type="primary"
             >
@@ -124,11 +132,11 @@ const AssignReviewers = props => {
             </Button>
           </ModalFooter>,
         ],
-      })
+      });
     } else {
-      onClickRemoveRow(id)
+      onClickRemoveRow(id);
     }
-  }
+  };
 
   const onShowReview = (val, record) => {
     if (!showReview || showReview?.reviewerEmail !== record.email) {
@@ -136,48 +144,48 @@ const AssignReviewers = props => {
         ...JSON.parse(val),
         reviewerName: record.displayName,
         reviewerEmail: record.email,
-      })
+      });
     } else {
-      setShowReview(null)
+      setShowReview(null);
     }
-  }
+  };
 
   const additionalReviewerColumns = [
     {
-      title: 'Submitted reviews',
-      dataIndex: 'submitted',
+      title: "Submitted reviews",
+      dataIndex: "submitted",
       render: (val, record) => {
         if (val)
           return (
             <Button onClick={() => onShowReview(val, record)}>
               {showReview && showReview.reviewerEmail === record.email
-                ? 'Close'
-                : 'Show'}{' '}
+                ? "Close"
+                : "Show"}{" "}
               review
             </Button>
-          )
-        if (record.acceptedInvitation) return <span>Not submitted</span>
-        return <span>—</span>
+          );
+        if (record.acceptedInvitation) return <span>Not submitted</span>;
+        return <span>—</span>;
       },
     },
     {
-      title: 'Topics',
-      dataIndex: 'topics',
+      title: "Topics",
+      dataIndex: "topics",
     },
     {
-      title: 'Assessment Training',
-      dataIndex: 'assessmentTraining',
-      render: val => (val ? 'Yes' : ''),
+      title: "Assessment Training",
+      dataIndex: "assessmentTraining",
+      render: (val) => (val ? "Yes" : ""),
       sorter: (a, b) =>
         Number(a.assessmentTraining) - Number(b.assessmentTraining),
     },
     {
-      title: 'Language Training',
-      dataIndex: 'languageTraining',
-      render: val => (val ? 'Yes' : ''),
+      title: "Language Training",
+      dataIndex: "languageTraining",
+      render: (val) => (val ? "Yes" : ""),
       sorter: (a, b) => Number(a.languageTraining) - Number(b.languageTraining),
     },
-  ]
+  ];
 
   return (
     <ModalContext.Provider value={null}>
@@ -211,8 +219,8 @@ const AssignReviewers = props => {
       )}
       {contextHolder}
     </ModalContext.Provider>
-  )
-}
+  );
+};
 
 AssignReviewers.propTypes = {
   amountOfReviewers: PropTypes.number.isRequired,
@@ -238,10 +246,6 @@ AssignReviewers.propTypes = {
     }),
   ).isRequired,
   searchPlaceholder: PropTypes.string,
-}
+};
 
-AssignReviewers.defaultProps = {
-  searchPlaceholder: '',
-}
-
-export default AssignReviewers
+export default AssignReviewers;
