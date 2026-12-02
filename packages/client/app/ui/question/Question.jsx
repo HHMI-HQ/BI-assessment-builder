@@ -1999,15 +1999,7 @@ const Question = ({
           {isArchived && (
             <Ribbon status="error">This item has been archived.</Ribbon>
           )}
-          {/* <FeedbackModal
-            content={nodeContent}
-            onApplyFeedback={insertUpdatedFeedback}
-            onImageUpload={onImageUpload}
-            setShowModal={setShowFeedbackModal}
-            showModal={showFeedbackModal}
-          /> */}
           <PanelWrapper
-            condition={false}
             editor={
               <QuestionEditor
                 complexItemSetId={complexItemSetId}
