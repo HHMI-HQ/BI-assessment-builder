@@ -75,17 +75,6 @@ const Metadata = React.forwardRef((props, ref) => {
   const metadataMapper = (data) => mapMetadataToSelectOptions(data, readOnly);
   const hasRunRef = useRef(false);
 
-  if (presentationMode) {
-    return (
-      <MetadataInfo
-        complexItemSetOptions={complexItemSetOptions}
-        metadata={metadata}
-        resources={resources}
-        values={initialValues}
-      />
-    );
-  }
-
   useEffect(() => {
     if (initialValues && !hasRunRef.current && !allFieldsNull(initialValues)) {
       hasRunRef.current = true;
@@ -335,6 +324,17 @@ const Metadata = React.forwardRef((props, ref) => {
   /**
    * RENDER
    */
+
+  if (presentationMode) {
+    return (
+      <MetadataInfo
+        complexItemSetOptions={complexItemSetOptions}
+        metadata={metadata}
+        resources={resources}
+        values={initialValues}
+      />
+    );
+  }
 
   return formValues ? (
     <ModalContext.Provider value={null}>
