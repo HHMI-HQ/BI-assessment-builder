@@ -1,20 +1,31 @@
-import React from "react";
-import { useQuery } from "@apollo/client/react";
-import { GET_TOPICS_STATS } from "../graphql";
+import React, { useState } from "react";
+import styled from "styled-components";
+import { useQuery, useLazyQuery } from "@apollo/client/react";
+import { th } from "@coko/client";
+import { GET_TOPICS_STATS, GET_SUBTOPICS_STATS } from "../graphql";
 import { Layout, Table } from "ui";
 import { useMetadata } from "../utilities";
 
 const { Column } = Table;
 
+const StyledTable = styled(Table)`
+  .ant-table-row-level-1 {
+    background-color: ${th("colorBackgroundHue")};
+  }
+`;
+
 const StatsPage = () => {
   const { metadata } = useMetadata();
 
+  const [subtopicCounts, setSubtopicCounts] = useState([]);
   const { data, loading } = useQuery(GET_TOPICS_STATS, {
     skip: !metadata,
     variables: {
       status: "",
     },
   });
+
+  const [getSubtopicStats] = useLazyQuery(GET_SUBTOPICS_STATS);
 
   const dataSource = metadata?.topics.map((topic) => ({
     key: topic.value,
@@ -26,15 +37,40 @@ const StatsPage = () => {
     children: topic.subtopics.map((subtopic) => ({
       key: subtopic.value,
       topicName: subtopic.label,
-      //   itemsPerTopic: Math.floor(Math.random() * 50),
+      itemsPerTopic:
+        subtopicCounts.find((s) => s.value === subtopic.value)?.count || 0,
     })),
   }));
+
+  const onExpandTopicRow = ({ key }) => {
+    getSubtopicStats({
+      variables: {
+        topic: key,
+        status: "",
+      },
+    }).then(({ data: { getSubtopicStats: subtopicStats } = {} }) => {
+      setSubtopicCounts((current) => {
+        const merged = [
+          ...current,
+          ...subtopicStats.map((s) => ({ value: s.value, count: s.count })),
+        ];
+        const unique = [...new Map(merged.map((o) => [o.value, o])).values()];
+        return unique;
+      });
+    });
+  };
 
   return (
     <Layout>
       <Layout.Content>
         <h1>Stats</h1>
-        <Table loading={loading} dataSource={dataSource}>
+        <StyledTable
+          loading={loading}
+          dataSource={dataSource}
+          expandable={{
+            onExpand: (expanded, rec) => expanded && onExpandTopicRow(rec),
+          }}
+        >
           {/* <ColumnGroup title="By Topic"> */}
           <Column
             title="Topic / subtopic"
@@ -47,7 +83,7 @@ const StatsPage = () => {
             key="itemsPerTopic"
           />
           {/* </ColumnGroup> */}
-        </Table>
+        </StyledTable>
       </Layout.Content>
     </Layout>
   );

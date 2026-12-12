@@ -9,4 +9,13 @@ const GET_TOPICS_STATS = gql`
   }
 `
 
-export { GET_TOPICS_STATS }
+const GET_SUBTOPICS_STATS = gql`
+  query GetSubtopicsStats($topic: String!, $status: String!) {
+    getSubtopicStats(topic: $topic, status: $status) {
+      value
+      count
+    }
+  }
+`
+
+export { GET_TOPICS_STATS, GET_SUBTOPICS_STATS }
