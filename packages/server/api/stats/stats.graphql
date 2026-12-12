@@ -1,0 +1,9 @@
+type TopicStats {
+  id: ID
+  value: String!
+  count: Int!
+}
+
+extend type Query {
+  getTopicStats(status: String!): [TopicStats]!
+}

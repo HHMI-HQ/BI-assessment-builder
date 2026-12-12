@@ -591,6 +591,8 @@ const permissions = {
     userNotifications: isActive,
     // Reviews
     getReview: isReviewer,
+    // Stats
+    getTopicStats: isAdmin,
   },
 }
 
