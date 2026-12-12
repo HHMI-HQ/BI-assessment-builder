@@ -593,6 +593,7 @@ const permissions = {
     getReview: isReviewer,
     // Stats
     getTopicStats: isAdmin,
+    getSubtopicStats: isAdmin,
   },
 }
 

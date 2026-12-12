@@ -1,9 +1,10 @@
-type TopicStats {
+type Stats {
   id: ID
   value: String!
   count: Int!
 }
 
 extend type Query {
-  getTopicStats(status: String!): [TopicStats]!
+  getTopicStats(status: String!): [Stats]!
+  getSubtopicStats(topic: String!, status: String!): [Stats]!
 }

@@ -1,4 +1,4 @@
-// const metadata = require('./metadataValues')
+const metadata = require('./metadataValues')
 const { Question } = require('../models')
 
 // eslint-disable-next-line no-unused-vars
@@ -49,6 +49,57 @@ const getItemsPerTopics = async (status = '') => {
   return counts
 }
 
+// eslint-disable-next-line no-unused-vars
+const getItemsPerSubtopic = async (parentTopic, status = '') => {
+  const selectedTopic = metadata.topics.find(t => t.value === parentTopic)
+
+  const query = Question.query()
+    .leftJoin(
+      'question_versions',
+      'questions.id',
+      'question_versions.question_id',
+    )
+    .select(
+      'questions.id',
+      'question_versions.published',
+      'question_versions.topics',
+    )
+    .distinctOn('questions.id')
+    .orderBy([
+      'questions.id',
+      { column: 'question_versions.created', order: 'desc' },
+    ])
+    .first()
+
+  query.as('q1')
+
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .whereJsonSupersetOf('topics', [{ topic: parentTopic }])
+
+  const data = await parentQuery
+
+  const counts = data
+    .map(q => q.topics)
+    .flat()
+    .reduce((acc, { subtopic }) => {
+      if (selectedTopic.subtopics.findIndex(s => s.value === subtopic) !== -1) {
+        const existing = acc.find(item => item.value === subtopic)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({ value: subtopic, count: 1 })
+        }
+        return acc
+      }
+      return acc
+    }, [])
+
+  return counts
+}
+
 module.exports = {
   getItemsPerTopics,
+  getItemsPerSubtopic,
 }
