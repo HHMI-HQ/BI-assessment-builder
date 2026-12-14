@@ -13,6 +13,7 @@ const getItemsPerTopics = async (status = '') => {
     )
     .select(
       'questions.id',
+      'question_versions.submitted',
       'question_versions.published',
       'question_versions.topics',
     )
@@ -25,11 +26,27 @@ const getItemsPerTopics = async (status = '') => {
 
   query.as('q1')
 
-  const parentQuery = Question.query().select('*').from(query)
-  //   if status !== "" apply status filter, e.g.:
-  // .where({
-  //   published: true,
-  // })
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .where({ submitted: true })
+
+  if (status !== '') {
+    switch (status) {
+      case 'published':
+        parentQuery.where({
+          published: true,
+        })
+        break
+      case 'submitted':
+        parentQuery.where({
+          published: false,
+        })
+        break
+      default:
+        break
+    }
+  }
 
   const data = await parentQuery
 
