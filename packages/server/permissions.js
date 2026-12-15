@@ -594,6 +594,7 @@ const permissions = {
     // Stats
     getTopicStats: isAdmin,
     getSubtopicStats: isAdmin,
+    getItemTypeStats: isAdmin,
   },
 }
 

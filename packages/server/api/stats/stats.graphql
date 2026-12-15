@@ -7,4 +7,5 @@ type Stats {
 extend type Query {
   getTopicStats(status: String!): [Stats]!
   getSubtopicStats(topic: String!, status: String!): [Stats]!
+  getItemTypeStats(status: String!): [Stats]!
 }
