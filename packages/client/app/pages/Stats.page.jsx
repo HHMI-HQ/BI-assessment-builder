@@ -1,9 +1,14 @@
 import React, { useState } from "react";
 import styled from "styled-components";
-import { useLazyQuery } from "@apollo/client/react";
+import { useLazyQuery, useQuery } from "@apollo/client/react";
 import { th } from "@coko/client";
-import { GET_TOPICS_STATS, GET_SUBTOPICS_STATS } from "../graphql";
-import { Form, Layout, Select, Table } from "ui";
+import {
+  GET_TOPICS_STATS,
+  GET_SUBTOPICS_STATS,
+  GET_ITEM_TYPE_STATS,
+} from "../graphql";
+import { Form, Layout, Select, Table, TabsStyled as Tabs } from "ui";
+import { TopicStats, ItemTypeStats } from "ui";
 import { useMetadata } from "../utilities";
 import { useEffect } from "react";
 
@@ -27,40 +32,33 @@ const StatsPage = () => {
   const [subtopicCounts, setSubtopicCounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
+  const [activeKey, setActiveKey] = useState("bybloomlevel");
 
   const [getTopicStats] = useLazyQuery(GET_TOPICS_STATS);
-
   const [getSubtopicStats] = useLazyQuery(GET_SUBTOPICS_STATS);
+  const [getItemTypeStats] = useLazyQuery(GET_ITEM_TYPE_STATS);
+
+  const { data } = useQuery(GET_ITEM_TYPE_STATS, {
+    variables: {
+      status: statusFilter,
+    },
+  });
+  console.log(data);
 
   useEffect(() => {
     if (metadata) {
       setLoading(true);
+      // switch between active tab key, and run appropriate query
       getTopicStats({
         variables: {
           status: statusFilter,
         },
       }).then(({ data: { getTopicStats } = {} }) => {
-        console.log(getTopicStats);
         setTopicCounts(getTopicStats);
         setLoading(false);
       });
     }
   }, [metadata, statusFilter]);
-
-  const dataSource = metadata?.topics.map((topic) => ({
-    key: topic.value,
-    topicName: topic.label,
-    itemsPerTopic:
-      topicCounts && topicCounts.find((t) => t.value === topic.value)
-        ? topicCounts.find((t) => t.value === topic.value)?.count
-        : "0",
-    children: topic.subtopics.map((subtopic) => ({
-      key: subtopic.value,
-      topicName: subtopic.label,
-      itemsPerTopic:
-        subtopicCounts.find((s) => s.value === subtopic.value)?.count || 0,
-    })),
-  }));
 
   const onExpandTopicRow = ({ key }) => {
     setLoading(true);
@@ -86,13 +84,64 @@ const StatsPage = () => {
     setStatusFilter(value);
   };
 
+  const statCategories = [
+    {
+      label: "By Topic/Subtopic",
+      key: "bytopic",
+      children: (
+        <TopicStats
+          topicCounts={topicCounts}
+          subtopicCounts={subtopicCounts}
+          loading={loading}
+          onExpandTopicRow={onExpandTopicRow}
+          statusFilter={statusFilter}
+        />
+      ),
+    },
+    {
+      label: "By Item Type",
+      key: "bytype",
+      children: (
+        <ItemTypeStats
+          itemTypesCount={data?.getItemTypeStats}
+          loading={loading}
+          statusFilter={statusFilter}
+        />
+      ),
+    },
+    {
+      label: "By Bloom's Level",
+      key: "bybloomlevel",
+      children: (
+        <StyledTable loading={loading} dataSource={[]}>
+          <Column
+            title="Bloom's Cognitive Level"
+            dataIndex="bloomLevel"
+            key="bloomLevel"
+          />
+          <Column
+            title="Number of items"
+            dataIndex="itemsPerBloomLevel"
+            key="itemsPerBloomLevel"
+          />
+        </StyledTable>
+      ),
+    },
+  ];
+
+  const handleTabChange = (key) => {
+    setActiveKey(key);
+  };
+
   return (
     <Layout>
       <Layout.Content>
         <h1>Stats</h1>
         <p>
-          Number of items tagged with each topic and subtopic. An item may be
-          tagged with more than one topic or subtopic at a time.
+          <strong>
+            Items not yet submitted by their authors are not included in the
+            stats.
+          </strong>
         </p>
         <Form layout="vertical" initialValues={{ status: "" }}>
           <Form.Item
@@ -118,26 +167,12 @@ const StatsPage = () => {
             />
           </Form.Item>
         </Form>
-        <StyledTable
-          loading={loading}
-          dataSource={dataSource}
-          expandable={{
-            onExpand: (expanded, rec) => expanded && onExpandTopicRow(rec),
-          }}
-        >
-          {/* <ColumnGroup title="By Topic"> */}
-          <Column
-            title="Topic / subtopic"
-            dataIndex="topicName"
-            key="topicName"
-          />
-          <Column
-            title="Number of items"
-            dataIndex="itemsPerTopic"
-            key="itemsPerTopic"
-          />
-          {/* </ColumnGroup> */}
-        </StyledTable>
+        <Tabs
+          $activebg="#fff"
+          activeKey={activeKey}
+          items={statCategories}
+          onChange={handleTabChange}
+        />
       </Layout.Content>
     </Layout>
   );

@@ -14,6 +14,7 @@ export * from './myList'
 export * from './question'
 // export * from './editor'
 export * from './review'
+export * from './stats'
 export { default as PageNotFound } from './PageNotFound'
 export { default as LayoutWrapper } from './LayoutWrapper'
 
