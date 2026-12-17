@@ -142,6 +142,7 @@ const SiteHeader = ({ currentUser }) => {
     manageUsers: "/manage-users",
     manageTeams: "/manage-teams",
     manageMetadata: "/manage-metadata",
+    stats: "/stats",
     messages: "/notifications/messages",
     profile: "/profile",
     login: "/login",

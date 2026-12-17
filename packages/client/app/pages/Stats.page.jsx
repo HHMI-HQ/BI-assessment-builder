@@ -1,17 +1,31 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
-import { th } from "@coko/client";
+import { th, grid } from "@coko/client";
 import {
   GET_TOPICS_STATS,
   GET_SUBTOPICS_STATS,
   GET_ITEM_TYPE_STATS,
 } from "../graphql";
-import { Form, Layout, Select, Table, TabsStyled as Tabs } from "ui";
+import { H1, Form, Layout, Select, Table, TabsStyled as Tabs } from "ui";
 import { TopicStats, ItemTypeStats } from "ui";
 import { useMetadata } from "../utilities";
 import { useEffect } from "react";
 
+const filterOptions = [
+  {
+    label: "All",
+    value: "",
+  },
+  {
+    label: "Published",
+    value: "published",
+  },
+  {
+    label: "Submitted but still in editorial process",
+    value: "submitted",
+  },
+];
 const { Column } = Table;
 
 const StyledTable = styled(Table)`
@@ -20,9 +34,13 @@ const StyledTable = styled(Table)`
   }
 `;
 
-const StyledSelect = styled(Select)`
-  display: block;
-  max-width: 700px;
+const PageHeader = styled(H1)`
+  margin: 0 auto;
+  text-align: center;
+
+  @media (min-width: ${th("mediaQueries.small")}) {
+    margin: ${grid(2)} auto;
+  }
 `;
 
 const StatsPage = () => {
@@ -30,6 +48,7 @@ const StatsPage = () => {
 
   const [topicCounts, setTopicCounts] = useState([]);
   const [subtopicCounts, setSubtopicCounts] = useState([]);
+  const [itemTypeCounts, setItemTypeCounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
   const [activeKey, setActiveKey] = useState("bybloomlevel");
@@ -38,27 +57,37 @@ const StatsPage = () => {
   const [getSubtopicStats] = useLazyQuery(GET_SUBTOPICS_STATS);
   const [getItemTypeStats] = useLazyQuery(GET_ITEM_TYPE_STATS);
 
-  const { data } = useQuery(GET_ITEM_TYPE_STATS, {
-    variables: {
-      status: statusFilter,
-    },
-  });
-  console.log(data);
-
   useEffect(() => {
     if (metadata) {
       setLoading(true);
       // switch between active tab key, and run appropriate query
-      getTopicStats({
-        variables: {
-          status: statusFilter,
-        },
-      }).then(({ data: { getTopicStats } = {} }) => {
-        setTopicCounts(getTopicStats);
-        setLoading(false);
-      });
+      switch (activeKey) {
+        case "bytopic":
+          getTopicStats({
+            variables: {
+              status: statusFilter,
+            },
+          }).then(({ data: { getTopicStats } = {} }) => {
+            setTopicCounts(getTopicStats);
+            setLoading(false);
+          });
+          break;
+        case "bytype":
+          getItemTypeStats({
+            variables: {
+              status: statusFilter,
+            },
+          }).then(({ data: { getItemTypeStats } = {} }) => {
+            setItemTypeCounts(getItemTypeStats);
+            setLoading(false);
+          });
+
+        default:
+          setLoading(false);
+          break;
+      }
     }
-  }, [metadata, statusFilter]);
+  }, [metadata, statusFilter, activeKey]);
 
   const onExpandTopicRow = ({ key }) => {
     setLoading(true);
@@ -103,7 +132,7 @@ const StatsPage = () => {
       key: "bytype",
       children: (
         <ItemTypeStats
-          itemTypesCount={data?.getItemTypeStats}
+          itemTypesCount={itemTypeCounts}
           loading={loading}
           statusFilter={statusFilter}
         />
@@ -136,35 +165,18 @@ const StatsPage = () => {
   return (
     <Layout>
       <Layout.Content>
-        <h1>Stats</h1>
-        <p>
-          <strong>
-            Items not yet submitted by their authors are not included in the
-            stats.
-          </strong>
-        </p>
+        <PageHeader>Stats</PageHeader>
         <Form layout="vertical" initialValues={{ status: "" }}>
           <Form.Item
             name="status"
-            label="Filter by item status. By default, items of all statuses are included in the statistics."
+            label={
+              <strong>
+                Filter by item status - Items not yet submitted by their authors
+                are not included in the stats
+              </strong>
+            }
           >
-            <StyledSelect
-              onChange={onStatusFilter}
-              options={[
-                {
-                  label: "All",
-                  value: "",
-                },
-                {
-                  label: "Published",
-                  value: "published",
-                },
-                {
-                  label: "Submitted but still in editorial process",
-                  value: "submitted",
-                },
-              ]}
-            />
+            <Select onChange={onStatusFilter} options={filterOptions} />
           </Form.Item>
         </Form>
         <Tabs

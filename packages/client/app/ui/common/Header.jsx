@@ -718,6 +718,13 @@ const createHeaderLinksObject = ({
         icon: <TagsFilled style={{ margin: "0 .5rem" }} />,
       },
       {
+        link: links.stats,
+        text: "Stats",
+        onClick,
+        renderIf: canManageResources,
+        icon: <TagsFilled style={{ margin: "0 .5rem" }} />,
+      },
+      {
         link: links.profile,
         text: "Profile",
         onClick,
