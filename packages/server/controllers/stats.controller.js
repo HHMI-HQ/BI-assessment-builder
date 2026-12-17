@@ -193,8 +193,71 @@ const getItemTypeStats = async (status = '') => {
   return counts
 }
 
+const getBloomsLevelStats = async status => {
+  const query = Question.query()
+    .leftJoin(
+      'question_versions',
+      'questions.id',
+      'question_versions.question_id',
+    )
+    .select(
+      'questions.id',
+      'question_versions.submitted',
+      'question_versions.published',
+      'question_versions.cognitive_level',
+    )
+    .distinctOn('questions.id')
+    .orderBy([
+      'questions.id',
+      { column: 'question_versions.created', order: 'desc' },
+    ])
+    .first()
+
+  query.as('q1')
+
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .where({ submitted: true })
+
+  if (status !== '') {
+    switch (status) {
+      case 'published':
+        parentQuery.where({
+          published: true,
+        })
+        break
+      case 'submitted':
+        parentQuery.where({
+          published: false,
+        })
+        break
+      default:
+        break
+    }
+  }
+
+  const data = await parentQuery
+
+  const counts = data
+    .map(q => q.cognitiveLevel)
+    .flat()
+    .reduce((acc, cognitiveLevel) => {
+      const existing = acc.find(item => item.value === cognitiveLevel)
+      if (existing) {
+        existing.count += 1
+      } else {
+        acc.push({ value: cognitiveLevel, count: 1 })
+      }
+      return acc
+    }, [])
+
+  return counts
+}
+
 module.exports = {
   getItemsPerTopics,
   getItemsPerSubtopic,
   getItemTypeStats,
+  getBloomsLevelStats,
 }
