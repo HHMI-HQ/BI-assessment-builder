@@ -1,14 +1,15 @@
 import React, { useState } from "react";
 import styled from "styled-components";
-import { useLazyQuery, useQuery } from "@apollo/client/react";
+import { useLazyQuery } from "@apollo/client/react";
 import { th, grid } from "@coko/client";
 import {
   GET_TOPICS_STATS,
   GET_SUBTOPICS_STATS,
   GET_ITEM_TYPE_STATS,
+  GET_BLOOMS_LEVEL_STATS,
 } from "../graphql";
-import { H1, Form, Layout, Select, Table, TabsStyled as Tabs } from "ui";
-import { TopicStats, ItemTypeStats } from "ui";
+import { H1, Form, Layout, Select, TabsStyled as Tabs } from "ui";
+import { TopicStats, ItemTypeStats, BloomsLevelStats } from "ui";
 import { useMetadata } from "../utilities";
 import { useEffect } from "react";
 
@@ -26,13 +27,6 @@ const filterOptions = [
     value: "submitted",
   },
 ];
-const { Column } = Table;
-
-const StyledTable = styled(Table)`
-  .ant-table-row-level-1 {
-    background-color: ${th("colorBackgroundHue")};
-  }
-`;
 
 const PageHeader = styled(H1)`
   margin: 0 auto;
@@ -49,13 +43,15 @@ const StatsPage = () => {
   const [topicCounts, setTopicCounts] = useState([]);
   const [subtopicCounts, setSubtopicCounts] = useState([]);
   const [itemTypeCounts, setItemTypeCounts] = useState([]);
+  const [bloomsLevelCounts, setBloomsLevelCounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
-  const [activeKey, setActiveKey] = useState("bybloomlevel");
+  const [activeKey, setActiveKey] = useState("bytopic");
 
   const [getTopicStats] = useLazyQuery(GET_TOPICS_STATS);
   const [getSubtopicStats] = useLazyQuery(GET_SUBTOPICS_STATS);
   const [getItemTypeStats] = useLazyQuery(GET_ITEM_TYPE_STATS);
+  const [getBloomsLevelStats] = useLazyQuery(GET_BLOOMS_LEVEL_STATS);
 
   useEffect(() => {
     if (metadata) {
@@ -81,7 +77,17 @@ const StatsPage = () => {
             setItemTypeCounts(getItemTypeStats);
             setLoading(false);
           });
-
+          break;
+        case "bybloomslevel":
+          getBloomsLevelStats({
+            variables: {
+              status: statusFilter,
+            },
+          }).then(({ data: { getBloomsLevelStats } = {} }) => {
+            setBloomsLevelCounts(getBloomsLevelStats);
+            setLoading(false);
+          });
+          break;
         default:
           setLoading(false);
           break;
@@ -140,20 +146,13 @@ const StatsPage = () => {
     },
     {
       label: "By Bloom's Level",
-      key: "bybloomlevel",
+      key: "bybloomslevel",
       children: (
-        <StyledTable loading={loading} dataSource={[]}>
-          <Column
-            title="Bloom's Cognitive Level"
-            dataIndex="bloomLevel"
-            key="bloomLevel"
-          />
-          <Column
-            title="Number of items"
-            dataIndex="itemsPerBloomLevel"
-            key="itemsPerBloomLevel"
-          />
-        </StyledTable>
+        <BloomsLevelStats
+          bloomsLevelCount={bloomsLevelCounts}
+          loading={loading}
+          statusFilter={statusFilter}
+        />
       ),
     },
   ];

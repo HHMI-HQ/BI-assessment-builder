@@ -27,4 +27,18 @@ const GET_ITEM_TYPE_STATS = gql`
   }
 `
 
-export { GET_TOPICS_STATS, GET_SUBTOPICS_STATS, GET_ITEM_TYPE_STATS }
+const GET_BLOOMS_LEVEL_STATS = gql`
+  query GetBloomsLevelStats($status: String!) {
+    getBloomsLevelStats(status: $status) {
+      value
+      count
+    }
+  }
+`
+
+export {
+  GET_TOPICS_STATS,
+  GET_SUBTOPICS_STATS,
+  GET_ITEM_TYPE_STATS,
+  GET_BLOOMS_LEVEL_STATS,
+}

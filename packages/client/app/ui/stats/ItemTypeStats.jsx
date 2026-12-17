@@ -14,8 +14,6 @@ const { Column } = Table;
 
 const ItemTypeStats = ({ statusFilter, loading, itemTypesCount = [] }) => {
   const { metadata } = useMetadata();
-  console.log("metadata in TopicStats");
-  console.log(metadata);
 
   const dataSource = metadata?.questionTypes
     .map((e) => e.options)
