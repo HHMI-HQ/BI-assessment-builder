@@ -9,4 +9,5 @@ extend type Query {
   getSubtopicStats(topic: String!, status: String!): [Stats]!
   getItemTypeStats(status: String!): [Stats]!
   getBloomsLevelStats(status: String!): [Stats]!
+  getCourseStats(status: String!): [Stats]!
 }

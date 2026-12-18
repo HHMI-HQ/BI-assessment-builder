@@ -3,6 +3,7 @@ const {
   getItemsPerSubtopic,
   getItemTypeStats,
   getBloomsLevelStats,
+  getCourseStats,
 } = require('../../controllers/stats.controller')
 
 const getTopicStatsResolver = async (_, { status }) => {
@@ -16,8 +17,13 @@ const getSubtopicsStatsResovler = async (_, { topic, status }) => {
 const getItemTypeStatsResovler = async (_, { status }) => {
   return getItemTypeStats(status)
 }
+
 const getBloomsLevelStatsResovler = async (_, { status }) => {
   return getBloomsLevelStats(status)
+}
+
+const getCourseStatsResovler = async (_, { status }) => {
+  return getCourseStats(status)
 }
 
 module.exports = {
@@ -26,5 +32,6 @@ module.exports = {
     getSubtopicStats: getSubtopicsStatsResovler,
     getItemTypeStats: getItemTypeStatsResovler,
     getBloomsLevelStats: getBloomsLevelStatsResovler,
+    getCourseStats: getCourseStatsResovler,
   },
 }
