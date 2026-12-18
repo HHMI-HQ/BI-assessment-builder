@@ -1,0 +1,144 @@
+import React from "react";
+import styled from "styled-components";
+import { th, grid } from "@coko/client";
+import { Table } from "../common";
+import { useMetadata } from "../../utilities";
+
+const StyledTable = styled(Table)`
+  .ant-table-row-level-1 {
+    background-color: ${th("colorBackgroundHue")};
+  }
+  .ant-table-row[data-row-key^="label-"] td {
+    background-color: ${th("colorBackgroundHue")};
+    color: ${th("colorSecondary")};
+    font-size: ${th("fontSizeBaseSmall")};
+    padding-block: ${grid(1)};
+
+    &:hover {
+      background-color: ${th("colorBackgroundHue")};
+    }
+  }
+`;
+
+const { Column } = Table;
+
+const renderCourseSubitemsL1 = (course) => {
+  let units;
+  switch (course.textValue) {
+    case "apBiology":
+    case "apEnvironmentalScience":
+    case "biBiology":
+    case "biEnvironmentalScience":
+      units = course.units.map((unit) => ({
+        key: unit.value,
+        curriculaLabel: unit.label,
+        itemsPerCurricula: 0,
+      }));
+
+      const sciencePractices = course.sciencePractices?.map((sp) => ({
+        key: sp.value,
+        curriculaLabel: sp.label,
+        itemsPerCurricula: 0,
+      }));
+
+      if (sciencePractices.length) {
+        units.unshift({ key: "label-units", curriculaLabel: "Unit" });
+        sciencePractices.unshift({
+          key: "label-sp",
+          curriculaLabel: "Science Practice",
+        });
+      }
+
+      return [...units, ...sciencePractices];
+
+    case "introBioForMajors":
+      units = course.units.map((unit) => ({
+        key: unit.value,
+        curriculaLabel: unit.label,
+        itemsPerCurricula: 0,
+      }));
+
+      //   add Vision & Change and AAMC Phuture Physicians frameworks
+
+      return units;
+
+    case "ngss":
+      const practices = course.practices.map((p) => ({
+        key: p.value,
+        curriculaLabel: p.label,
+        itemsPerCurricula: 0,
+      }));
+      const crosscuttingConcepts = course.crosscuttingConcepts.map((ccc) => ({
+        key: ccc.value,
+        curriculaLabel: ccc.label,
+        itemsPerCurricula: 0,
+      }));
+      const disciplinaryCoreIdeas = course.disciplinaryCoreIdeas.map((dci) => ({
+        key: dci.value,
+        curriculaLabel: dci.label,
+        itemsPerCurricula: 0,
+      }));
+      return [
+        { key: "label-practices", curriculaLabel: "By Practice" },
+        ...practices,
+        { key: "label-ccc", curriculaLabel: "Crosscutting Concepts" },
+        ...crosscuttingConcepts,
+        { key: "label-dci", curriculaLabel: "Disciplinary Core Ideas" },
+        ...disciplinaryCoreIdeas,
+      ];
+
+    default:
+      break;
+  }
+};
+
+const CourseStats = ({
+  statusFilter,
+  loading,
+  onExpandCourseRow,
+  coursesCounts = [],
+  //   subtopicCounts,
+}) => {
+  const { metadata } = useMetadata();
+  console.log(metadata);
+
+  const dataSource = metadata.frameworks.map((course) => ({
+    key: course.value,
+    curriculaLabel: course.label,
+    itemsPerCurricula:
+      coursesCounts && coursesCounts.find((c) => c.value === course.value)
+        ? coursesCounts.find((c) => c.value === course.value).count
+        : "0",
+    children: renderCourseSubitemsL1(course),
+  }));
+
+  return (
+    <StyledTable
+      dataSource={dataSource}
+      expandable={{
+        onExpand: (expanded, rec) => expanded && onExpandCourseRow(rec),
+      }}
+      key={statusFilter}
+      loading={loading}
+    >
+      <Column
+        dataIndex="curriculaLabel"
+        key="curriculaLabel"
+        title="Course"
+        onCell={(rec) => ({
+          colSpan: rec.key.startsWith("label") ? 2 : 1,
+        })}
+      />
+      <Column
+        dataIndex="itemsPerCurricula"
+        key="itemsPerCurricula"
+        title="Number of items"
+        onCell={(rec) => ({
+          colSpan: rec.key.startsWith("label") ? 0 : 1,
+        })}
+      />
+    </StyledTable>
+  );
+};
+
+export default CourseStats;

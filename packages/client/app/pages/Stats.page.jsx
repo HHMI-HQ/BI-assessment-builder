@@ -1,15 +1,16 @@
 import React, { useState } from "react";
 import styled from "styled-components";
-import { useLazyQuery } from "@apollo/client/react";
+import { useLazyQuery, useQuery } from "@apollo/client/react";
 import { th, grid } from "@coko/client";
 import {
   GET_TOPICS_STATS,
   GET_SUBTOPICS_STATS,
   GET_ITEM_TYPE_STATS,
   GET_BLOOMS_LEVEL_STATS,
+  GET_COURSE_STATS,
 } from "../graphql";
 import { H1, Form, Layout, Select, TabsStyled as Tabs } from "ui";
-import { TopicStats, ItemTypeStats, BloomsLevelStats } from "ui";
+import { TopicStats, ItemTypeStats, BloomsLevelStats, CourseStats } from "ui";
 import { useMetadata } from "../utilities";
 import { useEffect } from "react";
 
@@ -44,6 +45,7 @@ const StatsPage = () => {
   const [subtopicCounts, setSubtopicCounts] = useState([]);
   const [itemTypeCounts, setItemTypeCounts] = useState([]);
   const [bloomsLevelCounts, setBloomsLevelCounts] = useState([]);
+  const [courseCounts, setCourseCounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
   const [activeKey, setActiveKey] = useState("bytopic");
@@ -52,6 +54,7 @@ const StatsPage = () => {
   const [getSubtopicStats] = useLazyQuery(GET_SUBTOPICS_STATS);
   const [getItemTypeStats] = useLazyQuery(GET_ITEM_TYPE_STATS);
   const [getBloomsLevelStats] = useLazyQuery(GET_BLOOMS_LEVEL_STATS);
+  const [getCourseStats] = useLazyQuery(GET_COURSE_STATS);
 
   useEffect(() => {
     if (metadata) {
@@ -88,6 +91,16 @@ const StatsPage = () => {
             setLoading(false);
           });
           break;
+        case "bycourse":
+          getCourseStats({
+            variables: {
+              status: statusFilter,
+            },
+          }).then(({ data: { getCourseStats } = {} }) => {
+            setCourseCounts(getCourseStats);
+            setLoading(false);
+          });
+          break;
         default:
           setLoading(false);
           break;
@@ -113,6 +126,13 @@ const StatsPage = () => {
       });
       setLoading(false);
     });
+  };
+
+  const onExpandCourseRow = ({ key }) => {
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+    }, 500);
   };
 
   const onStatusFilter = (value) => {
@@ -151,6 +171,18 @@ const StatsPage = () => {
         <BloomsLevelStats
           bloomsLevelCount={bloomsLevelCounts}
           loading={loading}
+          statusFilter={statusFilter}
+        />
+      ),
+    },
+    {
+      label: "By Course",
+      key: "bycourse",
+      children: (
+        <CourseStats
+          coursesCounts={courseCounts}
+          loading={loading}
+          onExpandCourseRow={onExpandCourseRow}
           statusFilter={statusFilter}
         />
       ),

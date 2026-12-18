@@ -36,9 +36,19 @@ const GET_BLOOMS_LEVEL_STATS = gql`
   }
 `
 
+const GET_COURSE_STATS = gql`
+  query GetCourseStats($status: String!) {
+    getCourseStats(status: $status) {
+      value
+      count
+    }
+  }
+`
+
 export {
   GET_TOPICS_STATS,
   GET_SUBTOPICS_STATS,
   GET_ITEM_TYPE_STATS,
   GET_BLOOMS_LEVEL_STATS,
+  GET_COURSE_STATS,
 }

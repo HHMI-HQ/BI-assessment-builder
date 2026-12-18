@@ -8,9 +8,9 @@ const StyledTable = styled(Table)`
   .ant-table-row-level-1 {
     background-color: ${th("colorBackgroundHue")};
   }
-  .ant-table-row:first-child td,
-  .ant-table-row:nth-child(6) td {
+  .ant-table-row[data-row-key^="label-"] td {
     background-color: ${th("colorBackgroundHue")};
+    color: ${th("colorSecondary")};
     font-size: ${th("fontSizeBaseSmall")};
     padding-block: ${grid(1)};
 
@@ -27,7 +27,7 @@ const BloomsLevelStats = ({ statusFilter, loading, bloomsLevelCount = [] }) => {
 
   const dataSource = metadata
     ? [
-        { key: "higherOrder", bloomsLevel: "Higher-order" },
+        { key: "label-higherOrder", bloomsLevel: "Higher-order" },
         ...metadata?.blooms.cognitive
           .map((e) => e.options)
           .flat()
@@ -40,7 +40,7 @@ const BloomsLevelStats = ({ statusFilter, loading, bloomsLevelCount = [] }) => {
                 ? bloomsLevelCount.find((t) => t.value === level.value)?.count
                 : 0,
           })),
-      ].toSpliced(5, 0, { key: "lowerOrder", bloomsLevel: "Lower-order" })
+      ].toSpliced(5, 0, { key: "label-lowerOrder", bloomsLevel: "Lower-order" })
     : [];
 
   return (
@@ -49,16 +49,16 @@ const BloomsLevelStats = ({ statusFilter, loading, bloomsLevelCount = [] }) => {
         title="Bloom's Cognitive Level"
         dataIndex="bloomsLevel"
         key="bloomsLevel"
-        onCell={(_, rowIndex) => ({
-          colSpan: rowIndex === 0 || rowIndex === 5 ? 2 : 1,
+        onCell={(rec) => ({
+          colSpan: rec.key.startsWith("label") ? 2 : 1,
         })}
       />
       <Column
         title="Number of items"
         dataIndex="itemsPerBloomsLevel"
         key="itemsPerBloomsLevel"
-        onCell={(_, rowIndex) => ({
-          colSpan: rowIndex === 0 || rowIndex === 5 ? 0 : 1,
+        onCell={(rec) => ({
+          colSpan: rec.key.startsWith("label") ? 0 : 1,
         })}
       />
     </StyledTable>
