@@ -1,4 +1,4 @@
-const metadata = require('./metadataValues')
+const { getMetadata } = require('./courseMetadata.controller')
 const { Question } = require('../models')
 
 const getItemsPerTopics = async (status = '') => {
@@ -64,6 +64,7 @@ const getItemsPerTopics = async (status = '') => {
 }
 
 const getItemsPerSubtopic = async (parentTopic, status = '') => {
+  const metadata = await getMetadata()
   const selectedTopic = metadata.topics.find(t => t.value === parentTopic)
 
   const query = Question.query()
@@ -317,10 +318,79 @@ const getCourseStats = async (status = '') => {
   return counts
 }
 
+const getUnitStats = async (course, status = '') => {
+  const query = Question.query()
+    .leftJoin(
+      'question_versions',
+      'questions.id',
+      'question_versions.question_id',
+    )
+    .select(
+      'questions.id',
+      'question_versions.submitted',
+      'question_versions.published',
+      'question_versions.courses',
+    )
+    .distinctOn('questions.id')
+    .orderBy([
+      'questions.id',
+      { column: 'question_versions.created', order: 'desc' },
+    ])
+    .first()
+
+  query.as('q1')
+
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .where({ submitted: true })
+    .whereJsonSupersetOf('courses', [{ course }])
+
+  if (status !== '') {
+    switch (status) {
+      case 'published':
+        parentQuery.where({
+          published: true,
+        })
+        break
+      case 'submitted':
+        parentQuery.where({
+          published: false,
+        })
+        break
+      default:
+        break
+    }
+  }
+
+  const data = await parentQuery
+
+  const counts = data
+    .map(q => q.courses)
+    .flat()
+    .map(c => c.units)
+    .flat()
+    .reduce((acc, { unit }) => {
+      // if (selectedCourse.units.findIndex(s => s.courseId === cid) !== -1) {
+      const existing = acc.find(item => item.value === unit)
+      if (existing) {
+        existing.count += 1
+      } else {
+        acc.push({ value: unit, count: 1 })
+      }
+      return acc
+      // // }
+      // return acc
+    }, [])
+
+  return counts
+}
+
 module.exports = {
   getItemsPerTopics,
   getItemsPerSubtopic,
   getItemTypeStats,
   getBloomsLevelStats,
   getCourseStats,
+  getUnitStats,
 }

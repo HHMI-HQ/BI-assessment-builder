@@ -597,6 +597,7 @@ const permissions = {
     getItemTypeStats: isAdmin,
     getBloomsLevelStats: isAdmin,
     getCourseStats: isAdmin,
+    getUnitStats: isAdmin,
   },
 }
 

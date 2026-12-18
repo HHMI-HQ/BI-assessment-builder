@@ -10,4 +10,5 @@ extend type Query {
   getItemTypeStats(status: String!): [Stats]!
   getBloomsLevelStats(status: String!): [Stats]!
   getCourseStats(status: String!): [Stats]!
+  getUnitStats(course: String!, status: String!): [Stats]!
 }

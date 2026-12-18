@@ -4,6 +4,7 @@ const {
   getItemTypeStats,
   getBloomsLevelStats,
   getCourseStats,
+  getUnitStats,
 } = require('../../controllers/stats.controller')
 
 const getTopicStatsResolver = async (_, { status }) => {
@@ -25,6 +26,9 @@ const getBloomsLevelStatsResovler = async (_, { status }) => {
 const getCourseStatsResovler = async (_, { status }) => {
   return getCourseStats(status)
 }
+const getUnitStatsResolver = async (_, { course, status }) => {
+  return getUnitStats(course, status)
+}
 
 module.exports = {
   Query: {
@@ -33,5 +37,6 @@ module.exports = {
     getItemTypeStats: getItemTypeStatsResovler,
     getBloomsLevelStats: getBloomsLevelStatsResovler,
     getCourseStats: getCourseStatsResovler,
+    getUnitStats: getUnitStatsResolver,
   },
 }
