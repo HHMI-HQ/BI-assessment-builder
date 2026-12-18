@@ -8,6 +8,7 @@ import {
   GET_ITEM_TYPE_STATS,
   GET_BLOOMS_LEVEL_STATS,
   GET_COURSE_STATS,
+  GET_UNIT_STATS,
 } from "../graphql";
 import { H1, Form, Layout, Select, TabsStyled as Tabs } from "ui";
 import { TopicStats, ItemTypeStats, BloomsLevelStats, CourseStats } from "ui";
@@ -46,6 +47,8 @@ const StatsPage = () => {
   const [itemTypeCounts, setItemTypeCounts] = useState([]);
   const [bloomsLevelCounts, setBloomsLevelCounts] = useState([]);
   const [courseCounts, setCourseCounts] = useState([]);
+  const [unitCounts, setUnitCounts] = useState([]);
+
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
   const [activeKey, setActiveKey] = useState("bytopic");
@@ -55,6 +58,7 @@ const StatsPage = () => {
   const [getItemTypeStats] = useLazyQuery(GET_ITEM_TYPE_STATS);
   const [getBloomsLevelStats] = useLazyQuery(GET_BLOOMS_LEVEL_STATS);
   const [getCourseStats] = useLazyQuery(GET_COURSE_STATS);
+  const [getUnitStats] = useLazyQuery(GET_UNIT_STATS);
 
   useEffect(() => {
     if (metadata) {
@@ -113,7 +117,7 @@ const StatsPage = () => {
     getSubtopicStats({
       variables: {
         topic: key,
-        status: "",
+        status: statusFilter,
       },
     }).then(({ data: { getSubtopicStats: subtopicStats } = {} }) => {
       setSubtopicCounts((current) => {
@@ -130,9 +134,22 @@ const StatsPage = () => {
 
   const onExpandCourseRow = ({ key }) => {
     setLoading(true);
-    setTimeout(() => {
+    getUnitStats({
+      variables: {
+        course: key,
+        status: statusFilter,
+      },
+    }).then(({ data: { getUnitStats: unitStats } = {} }) => {
+      setUnitCounts((current) => {
+        const merged = [
+          ...current,
+          ...unitStats?.map((u) => ({ value: u.value, count: u.count })),
+        ];
+        const unique = [...new Map(merged.map((o) => [o.value, o])).values()];
+        return unique;
+      });
       setLoading(false);
-    }, 500);
+    });
   };
 
   const onStatusFilter = (value) => {
@@ -181,6 +198,7 @@ const StatsPage = () => {
       children: (
         <CourseStats
           coursesCounts={courseCounts}
+          unitsCounts={unitCounts}
           loading={loading}
           onExpandCourseRow={onExpandCourseRow}
           statusFilter={statusFilter}
