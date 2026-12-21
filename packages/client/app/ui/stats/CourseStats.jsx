@@ -28,7 +28,7 @@ const CourseStats = ({
   onExpandCourseRow,
   coursesCounts = [],
   unitsCounts = [],
-  //   subtopicCounts,
+  courseTopicCounts = [],
 }) => {
   const { metadata } = useMetadata();
 
@@ -40,6 +40,7 @@ const CourseStats = ({
         units = course.units.map((unit) => ({
           key: unit.value,
           curriculaLabel: unit.label,
+          type: "unit",
           itemsPerCurricula:
             unitsCounts.find((s) => s.value === unit.value)?.count || 0,
           children: renderUnitSubitems(course, unit.value),
@@ -67,6 +68,7 @@ const CourseStats = ({
           key: unit.value,
           curriculaLabel: unit.label,
           itemsPerCurricula: 0,
+          type: "unit",
           // children: renderUnitSubitems(course, unit.id),
         }));
 
@@ -121,7 +123,8 @@ const CourseStats = ({
       .map((t) => ({
         key: t.value,
         curriculaLabel: t.label,
-        itemsPerCurricula: 0,
+        itemsPerCurricula:
+          courseTopicCounts.find((c) => c.value === t.value)?.count || 0,
       }));
 
     return topics;
@@ -130,6 +133,7 @@ const CourseStats = ({
   const dataSource = metadata.frameworks.map((course) => ({
     key: course.value,
     curriculaLabel: course.label,
+    type: "course",
     itemsPerCurricula:
       coursesCounts && coursesCounts.find((c) => c.value === course.value)
         ? coursesCounts.find((c) => c.value === course.value).count

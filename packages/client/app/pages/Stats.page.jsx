@@ -9,6 +9,7 @@ import {
   GET_BLOOMS_LEVEL_STATS,
   GET_COURSE_STATS,
   GET_UNIT_STATS,
+  GET_COURSE_TOPIC_STATS,
 } from "../graphql";
 import { H1, Form, Layout, Select, TabsStyled as Tabs } from "ui";
 import { TopicStats, ItemTypeStats, BloomsLevelStats, CourseStats } from "ui";
@@ -39,6 +40,18 @@ const PageHeader = styled(H1)`
   }
 `;
 
+const mergeData = (incoming) => (current) => {
+  const merged = [
+    ...current,
+    ...incoming?.map((u) => ({
+      value: u.value,
+      count: u.count,
+    })),
+  ];
+  const unique = [...new Map(merged.map((o) => [o.value, o])).values()];
+  return unique;
+};
+
 const StatsPage = () => {
   const { metadata } = useMetadata();
 
@@ -48,6 +61,7 @@ const StatsPage = () => {
   const [bloomsLevelCounts, setBloomsLevelCounts] = useState([]);
   const [courseCounts, setCourseCounts] = useState([]);
   const [unitCounts, setUnitCounts] = useState([]);
+  const [courseTopicCounts, setCourseTopicCounts] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
@@ -59,6 +73,7 @@ const StatsPage = () => {
   const [getBloomsLevelStats] = useLazyQuery(GET_BLOOMS_LEVEL_STATS);
   const [getCourseStats] = useLazyQuery(GET_COURSE_STATS);
   const [getUnitStats] = useLazyQuery(GET_UNIT_STATS);
+  const [getCourseTopicStats] = useLazyQuery(GET_COURSE_TOPIC_STATS);
 
   useEffect(() => {
     if (metadata) {
@@ -132,22 +147,41 @@ const StatsPage = () => {
     });
   };
 
-  const onExpandCourseRow = ({ key }) => {
+  const onExpandCourseRow = (row) => {
+    const { key, type } = row;
+    let curriculaMutation;
+    switch (type) {
+      case "course":
+        curriculaMutation = getUnitStats;
+        break;
+      case "unit":
+        curriculaMutation = getCourseTopicStats;
+        break;
+      default:
+        break;
+    }
+
     setLoading(true);
-    getUnitStats({
+    curriculaMutation({
       variables: {
-        course: key,
+        key,
         status: statusFilter,
       },
-    }).then(({ data: { getUnitStats: unitStats } = {} }) => {
-      setUnitCounts((current) => {
-        const merged = [
-          ...current,
-          ...unitStats?.map((u) => ({ value: u.value, count: u.count })),
-        ];
-        const unique = [...new Map(merged.map((o) => [o.value, o])).values()];
-        return unique;
-      });
+    }).then(({ data }) => {
+      const mutationResults = Object.keys(data)[0];
+      const mergeState = mergeData(data[mutationResults]);
+      switch (mutationResults) {
+        case "getUnitStats":
+          setUnitCounts(mergeState);
+          break;
+        case "getCourseTopicStats":
+          setCourseTopicCounts(mergeState);
+          break;
+
+        default:
+          break;
+      }
+
       setLoading(false);
     });
   };
@@ -198,6 +232,7 @@ const StatsPage = () => {
       children: (
         <CourseStats
           coursesCounts={courseCounts}
+          courseTopicCounts={courseTopicCounts}
           unitsCounts={unitCounts}
           loading={loading}
           onExpandCourseRow={onExpandCourseRow}
