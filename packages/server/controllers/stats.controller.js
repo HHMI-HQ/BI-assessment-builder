@@ -447,16 +447,19 @@ const getCourseTopicStats = async (unit, status = '') => {
     .map(c => c.units)
     .flat()
     .reduce((acc, { courseTopic }) => {
-      // if (selectedCourse.units.findIndex(s => s.courseId === cid) !== -1) {
-      const existing = acc.find(item => item.value === courseTopic)
-      if (existing) {
-        existing.count += 1
-      } else {
-        acc.push({ value: courseTopic, count: 1 })
+      if (courseTopic) {
+        // if (selectedCourse.units.findIndex(s => s.courseId === cid) !== -1) {
+        const existing = acc.find(item => item.value === courseTopic)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({ value: courseTopic, count: 1 })
+        }
+        return acc
+        // }
+        // return acc
       }
       return acc
-      // // }
-      // return acc
     }, [])
 
   return counts
