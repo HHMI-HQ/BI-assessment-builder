@@ -67,9 +67,10 @@ const CourseStats = ({
         units = course.units.map((unit) => ({
           key: unit.value,
           curriculaLabel: unit.label,
-          itemsPerCurricula: 0,
+          itemsPerCurricula:
+            unitsCounts.find((s) => s.value === unit.value)?.count || 0,
           type: "unit",
-          // children: renderUnitSubitems(course, unit.id),
+          children: renderUnitSubitems(course, unit.value),
         }));
 
         return units;
@@ -125,10 +126,95 @@ const CourseStats = ({
         curriculaLabel: t.label,
         itemsPerCurricula:
           courseTopicCounts.find((c) => c.value === t.value)?.count || 0,
+        children: renderTopicSubitems(course, t.value),
       }));
 
     return topics;
   };
+
+  const renderTopicSubitems = (course, topicId) => {
+    switch (course.textValue) {
+      case "apBiology":
+      case "apEnvironmentalScience":
+        return course.learningObjectives
+          .filter((lo) => lo.topic === topicId)
+          .map((lo) => ({
+            key: lo.value,
+            curriculaLabel: lo.label,
+            itemsPerCurricula: 0,
+            children: renderEssentialKnowledge(course, lo.value),
+          }));
+      case "biBiology":
+      case "biEnvironmentalScience":
+        const applications = course.applications
+          .filter((a) => a.topic === topicId)
+          .map((a) => ({
+            key: a.value,
+            curriculaLabel: a.label,
+            itemsPerCurricula: 0,
+          }));
+        const skills = course.skills
+          .filter((s) => s.topic === topicId)
+          .map((s) => ({
+            key: s.value,
+            curriculaLabel: s.label,
+            itemsPerCurricula: 0,
+          }));
+        const understandings = course.understandings
+          .filter((u) => u.topic === topicId)
+          .map((u) => ({
+            key: u.value,
+            curriculaLabel: u.label,
+            itemsPerCurricula: 0,
+          }));
+        let returnArray = [];
+        applications.length &&
+          returnArray.push(
+            ...[
+              {
+                key: `label-applications-${topicId}`,
+                curriculaLabel: "Course Subtopic",
+              },
+              ...applications,
+            ],
+          );
+        skills.length &&
+          returnArray.push(
+            ...[
+              {
+                key: `label-skills-${topicId}`,
+                curriculaLabel: "Content Statement",
+              },
+              ...skills,
+            ],
+          );
+        understandings.length &&
+          returnArray.push(
+            ...[
+              {
+                key: `label-understanding-${topicId}`,
+                curriculaLabel: "Understanding",
+              },
+              ...understandings,
+            ],
+          );
+        return returnArray;
+      default:
+        break;
+    }
+  };
+
+  const renderEssentialKnowledge = (course, loId) => {
+    return course.essentialKnowledge
+      .filter((ek) => ek.learningObjective === loId)
+      .map((ek) => ({
+        key: ek.value,
+        curriculaLabel: ek.label,
+        itemsPerCurricula: 0,
+      }));
+  };
+
+  console.log(metadata.frameworks);
 
   const dataSource = metadata.frameworks.map((course) => ({
     key: course.value,

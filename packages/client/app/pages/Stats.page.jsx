@@ -147,8 +147,7 @@ const StatsPage = () => {
     });
   };
 
-  const onExpandCourseRow = (row) => {
-    const { key, type } = row;
+  const onExpandCourseRow = ({ key, type }) => {
     let curriculaMutation;
     switch (type) {
       case "course":
@@ -161,29 +160,31 @@ const StatsPage = () => {
         break;
     }
 
-    setLoading(true);
-    curriculaMutation({
-      variables: {
-        key,
-        status: statusFilter,
-      },
-    }).then(({ data }) => {
-      const mutationResults = Object.keys(data)[0];
-      const mergeState = mergeData(data[mutationResults]);
-      switch (mutationResults) {
-        case "getUnitStats":
-          setUnitCounts(mergeState);
-          break;
-        case "getCourseTopicStats":
-          setCourseTopicCounts(mergeState);
-          break;
+    if (curriculaMutation) {
+      setLoading(true);
+      curriculaMutation({
+        variables: {
+          key,
+          status: statusFilter,
+        },
+      }).then(({ data }) => {
+        const mutationResults = Object.keys(data)[0];
+        const mergeState = mergeData(data[mutationResults]);
+        switch (mutationResults) {
+          case "getUnitStats":
+            setUnitCounts(mergeState);
+            break;
+          case "getCourseTopicStats":
+            setCourseTopicCounts(mergeState);
+            break;
 
-        default:
-          break;
-      }
+          default:
+            break;
+        }
 
-      setLoading(false);
-    });
+        setLoading(false);
+      });
+    }
   };
 
   const onStatusFilter = (value) => {
