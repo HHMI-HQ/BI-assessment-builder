@@ -518,6 +518,158 @@ const getCourseTopicStats = async (unit, status = '') => {
   return counts
 }
 
+const getLearningObjectivesStats = async (topic, status = '') => {
+  const query = Question.query()
+    .leftJoin(
+      'question_versions',
+      'questions.id',
+      'question_versions.question_id',
+    )
+    .select(
+      'questions.id',
+      'question_versions.submitted',
+      'question_versions.published',
+      'question_versions.courses',
+    )
+    .distinctOn('questions.id')
+    .orderBy([
+      'questions.id',
+      { column: 'question_versions.created', order: 'desc' },
+    ])
+    .first()
+
+  query.as('q1')
+
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .where({ submitted: true })
+    .whereJsonSupersetOf('courses', [
+      {
+        units: [
+          {
+            courseTopic: topic,
+          },
+        ],
+      },
+    ])
+
+  if (status !== '') {
+    switch (status) {
+      case 'published':
+        parentQuery.where({
+          published: true,
+        })
+        break
+      case 'submitted':
+        parentQuery.where({
+          published: false,
+        })
+        break
+      default:
+        break
+    }
+  }
+
+  const data = await parentQuery
+
+  const counts = data
+    .map(q => q.courses)
+    .flat()
+    .map(c => c.units)
+    .flat()
+    .reduce((acc, { learningObjective }) => {
+      if (learningObjective) {
+        const existing = acc.find(item => item.value === learningObjective)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({ value: learningObjective, count: 1 })
+        }
+        return acc
+      }
+      return acc
+    }, [])
+
+  return counts
+}
+
+const getEssentialKnowledgeStats = async (lo, status = '') => {
+  const query = Question.query()
+    .leftJoin(
+      'question_versions',
+      'questions.id',
+      'question_versions.question_id',
+    )
+    .select(
+      'questions.id',
+      'question_versions.submitted',
+      'question_versions.published',
+      'question_versions.courses',
+    )
+    .distinctOn('questions.id')
+    .orderBy([
+      'questions.id',
+      { column: 'question_versions.created', order: 'desc' },
+    ])
+    .first()
+
+  query.as('q1')
+
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .where({ submitted: true })
+    .whereJsonSupersetOf('courses', [
+      {
+        units: [
+          {
+            learningObjective: lo,
+          },
+        ],
+      },
+    ])
+
+  if (status !== '') {
+    switch (status) {
+      case 'published':
+        parentQuery.where({
+          published: true,
+        })
+        break
+      case 'submitted':
+        parentQuery.where({
+          published: false,
+        })
+        break
+      default:
+        break
+    }
+  }
+
+  const data = await parentQuery
+
+  const counts = data
+    .map(q => q.courses)
+    .flat()
+    .map(c => c.units)
+    .flat()
+    .reduce((acc, { essentialKnowledge }) => {
+      if (essentialKnowledge) {
+        const existing = acc.find(item => item.value === essentialKnowledge)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({ value: essentialKnowledge, count: 1 })
+        }
+        return acc
+      }
+      return acc
+    }, [])
+
+  return counts
+}
+
 module.exports = {
   getItemsPerTopics,
   getItemsPerSubtopic,
@@ -526,4 +678,6 @@ module.exports = {
   getCourseStats,
   getUnitStats,
   getCourseTopicStats,
+  getLearningObjectivesStats,
+  getEssentialKnowledgeStats,
 }

@@ -12,4 +12,6 @@ extend type Query {
   getCourseStats(status: String!): [Stats]!
   getUnitStats(key: String!, status: String!): [Stats]!
   getCourseTopicStats(key: String!, status: String!): [Stats]!
+  getLearningObjectivesStats(key: String!, status: String!): [Stats]!
+  getEssentialKnowledgeStats(key: String!, status: String!): [Stats]!
 }

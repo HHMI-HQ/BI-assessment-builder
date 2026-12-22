@@ -599,6 +599,8 @@ const permissions = {
     getCourseStats: isAdmin,
     getUnitStats: isAdmin,
     getCourseTopicStats: isAdmin,
+    getLearningObjectivesStats: isAdmin,
+    getEssentialKnowledgeStats: isAdmin,
   },
 }
 
