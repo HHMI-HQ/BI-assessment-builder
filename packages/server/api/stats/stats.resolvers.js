@@ -8,6 +8,7 @@ const {
   getCourseTopicStats,
   getLearningObjectivesStats,
   getEssentialKnowledgeStats,
+  getIbObjectivesStats,
 } = require('../../controllers/stats.controller')
 
 const getTopicStatsResolver = async (_, { status }) => {
@@ -46,6 +47,10 @@ const getEssentialKnowledgeStatsResolver = async (_, { key, status }) => {
   return getEssentialKnowledgeStats(key, status)
 }
 
+const getIbObjectivesStatsResolver = async (_, { key, status }) => {
+  return getIbObjectivesStats(key, status)
+}
+
 module.exports = {
   Query: {
     getTopicStats: getTopicStatsResolver,
@@ -57,5 +62,6 @@ module.exports = {
     getCourseTopicStats: getCourseTopicStatsResolver,
     getLearningObjectivesStats: getLearningObjectivesStatsResolver,
     getEssentialKnowledgeStats: getEssentialKnowledgeStatsResolver,
+    getIbObjectivesStats: getIbObjectivesStatsResolver,
   },
 }

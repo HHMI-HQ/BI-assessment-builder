@@ -670,6 +670,109 @@ const getEssentialKnowledgeStats = async (lo, status = '') => {
   return counts
 }
 
+const getIbObjectivesStats = async (topic, status = '') => {
+  const query = Question.query()
+    .leftJoin(
+      'question_versions',
+      'questions.id',
+      'question_versions.question_id',
+    )
+    .select(
+      'questions.id',
+      'question_versions.submitted',
+      'question_versions.published',
+      'question_versions.courses',
+    )
+    .distinctOn('questions.id')
+    .orderBy([
+      'questions.id',
+      { column: 'question_versions.created', order: 'desc' },
+    ])
+    .first()
+
+  query.as('q1')
+
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .where({ submitted: true })
+    .whereJsonSupersetOf('courses', [
+      {
+        units: [
+          {
+            courseTopic: topic,
+          },
+        ],
+      },
+    ])
+
+  if (status !== '') {
+    switch (status) {
+      case 'published':
+        parentQuery.where({
+          published: true,
+        })
+        break
+      case 'submitted':
+        parentQuery.where({
+          published: false,
+        })
+        break
+      default:
+        break
+    }
+  }
+
+  const data = await parentQuery
+
+  const counts = data
+    .map(q => q.courses)
+    .flat()
+    .map(c => c.units)
+    .flat()
+    .reduce((acc, { application, skill, understanding }) => {
+      if (application) {
+        const existing = acc.find(item => item.value === application)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({
+            value: application,
+            count: 1,
+            type: 'application',
+          })
+        }
+      }
+      if (skill) {
+        const existing = acc.find(item => item.value === skill)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({
+            value: skill,
+            count: 1,
+            type: 'skill',
+          })
+        }
+      }
+      if (understanding) {
+        const existing = acc.find(item => item.value === understanding)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({
+            value: understanding,
+            count: 1,
+            type: 'understanding',
+          })
+        }
+      }
+      return acc
+    }, [])
+
+  return counts
+}
+
 module.exports = {
   getItemsPerTopics,
   getItemsPerSubtopic,
@@ -680,4 +783,5 @@ module.exports = {
   getCourseTopicStats,
   getLearningObjectivesStats,
   getEssentialKnowledgeStats,
+  getIbObjectivesStats,
 }
