@@ -10,6 +10,8 @@ import {
   GET_COURSE_STATS,
   GET_UNIT_STATS,
   GET_COURSE_TOPIC_STATS,
+  GET_LO_STATS,
+  GET_EK_STATS,
 } from "../graphql";
 import { H1, Form, Layout, Select, TabsStyled as Tabs } from "ui";
 import { TopicStats, ItemTypeStats, BloomsLevelStats, CourseStats } from "ui";
@@ -62,6 +64,8 @@ const StatsPage = () => {
   const [courseCounts, setCourseCounts] = useState([]);
   const [unitCounts, setUnitCounts] = useState([]);
   const [courseTopicCounts, setCourseTopicCounts] = useState([]);
+  const [learningObjectivesCounts, setLearningObjectivesCounts] = useState([]);
+  const [essentialKnowledgeCounts, setEssentialKnowledgeCounts] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
@@ -74,6 +78,8 @@ const StatsPage = () => {
   const [getCourseStats] = useLazyQuery(GET_COURSE_STATS);
   const [getUnitStats] = useLazyQuery(GET_UNIT_STATS);
   const [getCourseTopicStats] = useLazyQuery(GET_COURSE_TOPIC_STATS);
+  const [getLearningObjectivesStats] = useLazyQuery(GET_LO_STATS);
+  const [getEssentialKnowledgeStats] = useLazyQuery(GET_EK_STATS);
 
   useEffect(() => {
     if (metadata) {
@@ -156,6 +162,12 @@ const StatsPage = () => {
       case "unit":
         curriculaMutation = getCourseTopicStats;
         break;
+      case "courseTopic":
+        curriculaMutation = getLearningObjectivesStats;
+        break;
+      case "learningObjective":
+        curriculaMutation = getEssentialKnowledgeStats;
+        break;
       default:
         break;
     }
@@ -177,7 +189,12 @@ const StatsPage = () => {
           case "getCourseTopicStats":
             setCourseTopicCounts(mergeState);
             break;
-
+          case "getLearningObjectivesStats":
+            setLearningObjectivesCounts(mergeState);
+            break;
+          case "getEssentialKnowledgeStats":
+            setEssentialKnowledgeCounts(mergeState);
+            break;
           default:
             break;
         }
@@ -234,7 +251,9 @@ const StatsPage = () => {
         <CourseStats
           coursesCounts={courseCounts}
           courseTopicCounts={courseTopicCounts}
+          essentialKnowledgeCounts={essentialKnowledgeCounts}
           unitsCounts={unitCounts}
+          learningObjectivesCounts={learningObjectivesCounts}
           loading={loading}
           onExpandCourseRow={onExpandCourseRow}
           statusFilter={statusFilter}

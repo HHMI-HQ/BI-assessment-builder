@@ -29,7 +29,12 @@ const CourseStats = ({
   coursesCounts = [],
   unitsCounts = [],
   courseTopicCounts = [],
+  learningObjectivesCounts = [],
+  essentialKnowledgeCounts = [],
 }) => {
+  console.log("essentialKnowledgeCounts");
+  console.log(essentialKnowledgeCounts);
+
   const { metadata } = useMetadata();
 
   const renderCourseSubitemsL1 = (course) => {
@@ -131,6 +136,7 @@ const CourseStats = ({
         curriculaLabel: t.label,
         itemsPerCurricula:
           courseTopicCounts.find((c) => c.value === t.value)?.count || 0,
+        type: "courseTopic",
         children: renderTopicSubitems(course, t.value),
       }));
 
@@ -146,7 +152,10 @@ const CourseStats = ({
           .map((lo) => ({
             key: lo.value,
             curriculaLabel: lo.label,
-            itemsPerCurricula: 0,
+            itemsPerCurricula:
+              learningObjectivesCounts.find((l) => l.value === lo.value)
+                ?.count || 0,
+            type: "learningObjective",
             children: renderEssentialKnowledge(course, lo.value),
           }));
       case "biBiology":
@@ -215,7 +224,9 @@ const CourseStats = ({
       .map((ek) => ({
         key: ek.value,
         curriculaLabel: ek.label,
-        itemsPerCurricula: 0,
+        itemsPerCurricula:
+          essentialKnowledgeCounts.find((e) => e.value === ek.value)?.count ||
+          0,
       }));
   };
 

@@ -63,6 +63,24 @@ const GET_COURSE_TOPIC_STATS = gql`
   }
 `
 
+const GET_LO_STATS = gql`
+  query GetLearningObjectivesStats($key: String!, $status: String!) {
+    getLearningObjectivesStats(key: $key, status: $status) {
+      value
+      count
+    }
+  }
+`
+
+const GET_EK_STATS = gql`
+  query GetEssentialKnowledgeStats($key: String!, $status: String!) {
+    getEssentialKnowledgeStats(key: $key, status: $status) {
+      value
+      count
+    }
+  }
+`
+
 export {
   GET_TOPICS_STATS,
   GET_SUBTOPICS_STATS,
@@ -71,4 +89,6 @@ export {
   GET_COURSE_STATS,
   GET_UNIT_STATS,
   GET_COURSE_TOPIC_STATS,
+  GET_LO_STATS,
+  GET_EK_STATS,
 }
