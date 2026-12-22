@@ -90,18 +90,23 @@ const CourseStats = ({
         const practices = course.practices.map((p) => ({
           key: p.value,
           curriculaLabel: p.label,
-          itemsPerCurricula: 0,
+          itemsPerCurricula:
+            unitsCounts.find((practice) => practice.value === p.value)?.count ||
+            "0",
         }));
         const crosscuttingConcepts = course.crosscuttingConcepts.map((ccc) => ({
           key: ccc.value,
           curriculaLabel: ccc.label,
-          itemsPerCurricula: 0,
+          itemsPerCurricula:
+            unitsCounts.find((concept) => concept.value === ccc.value)?.count ||
+            "0",
         }));
         const disciplinaryCoreIdeas = course.disciplinaryCoreIdeas.map(
           (dci) => ({
             key: dci.value,
             curriculaLabel: dci.label,
-            itemsPerCurricula: 0,
+            itemsPerCurricula:
+              unitsCounts.find((d) => d.value === dci.value)?.count || "0",
           }),
         );
         return [

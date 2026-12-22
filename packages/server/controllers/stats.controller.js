@@ -1,4 +1,4 @@
-const { getMetadata } = require('./courseMetadata.controller')
+const { getMetadataOptimized } = require('./courseMetadata.controller')
 const { Question } = require('../models')
 
 const getItemsPerTopics = async (status = '') => {
@@ -64,7 +64,7 @@ const getItemsPerTopics = async (status = '') => {
 }
 
 const getItemsPerSubtopic = async (parentTopic, status = '') => {
-  const metadata = await getMetadata()
+  const metadata = await getMetadataOptimized()
   const selectedTopic = metadata.topics.find(t => t.value === parentTopic)
 
   const query = Question.query()
@@ -319,6 +319,9 @@ const getCourseStats = async (status = '') => {
 }
 
 const getUnitStats = async (course, status = '') => {
+  const metadata = await getMetadataOptimized()
+  const selectedCourse = metadata.frameworks.find(c => c.id === course)
+
   const query = Question.query()
     .leftJoin(
       'question_versions',
@@ -365,25 +368,75 @@ const getUnitStats = async (course, status = '') => {
 
   const data = await parentQuery
 
-  const counts = data
-    .map(q => q.courses)
-    .flat()
-    .map(c => c.units)
-    .flat()
-    .reduce((acc, { unit }) => {
-      // if (selectedCourse.units.findIndex(s => s.courseId === cid) !== -1) {
-      const existing = acc.find(item => item.value === unit)
-      if (existing) {
-        existing.count += 1
-      } else {
-        acc.push({ value: unit, count: 1 })
-      }
-      return acc
-      // // }
-      // return acc
-    }, [])
+  let counts
+  switch (selectedCourse.value) {
+    case 'ngss':
+      counts = data
+        .map(q => q.courses)
+        .flat()
+        .map(c => c.units)
+        .flat()
+        .reduce((acc, { coreIdea, practice, crosscuttingConcept }) => {
+          if (coreIdea) {
+            const existing = acc.find(item => item.value === coreIdea)
+            if (existing) {
+              existing.count += 1
+            } else {
+              acc.push({ value: coreIdea, count: 1, type: 'coreIdea' })
+            }
+          }
+          if (practice) {
+            const existing = acc.find(item => item.value === practice)
+            if (existing) {
+              existing.count += 1
+            } else {
+              acc.push({ value: practice, count: 1, type: 'practice' })
+            }
+          }
+          if (crosscuttingConcept) {
+            const existing = acc.find(
+              item => item.value === crosscuttingConcept,
+            )
+            if (existing) {
+              existing.count += 1
+            } else {
+              acc.push({
+                value: crosscuttingConcept,
+                count: 1,
+                type: 'crosscuttingConcept',
+              })
+            }
+          }
+          return acc
+        }, [])
 
-  return counts
+      return counts
+    case 'apBiology':
+    case 'apEnvironmentalScience':
+    case 'biBiology':
+    case 'biEnvironmentalScience':
+      counts = data
+        .map(q => q.courses)
+        .flat()
+        .map(c => c.units)
+        .flat()
+        .reduce((acc, { unit }) => {
+          // if (selectedCourse.units.findIndex(s => s.courseId === cid) !== -1) {
+          const existing = acc.find(item => item.value === unit)
+          if (existing) {
+            existing.count += 1
+          } else {
+            acc.push({ value: unit, count: 1 })
+          }
+          return acc
+          // // }
+          // return acc
+        }, [])
+
+      return counts
+    default:
+      return []
+  }
 }
 
 const getCourseTopicStats = async (unit, status = '') => {
