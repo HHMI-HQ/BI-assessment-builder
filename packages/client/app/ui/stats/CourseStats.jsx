@@ -31,10 +31,8 @@ const CourseStats = ({
   courseTopicCounts = [],
   learningObjectivesCounts = [],
   essentialKnowledgeCounts = [],
+  ibObjectivesCounts = [],
 }) => {
-  console.log("essentialKnowledgeCounts");
-  console.log(essentialKnowledgeCounts);
-
   const { metadata } = useMetadata();
 
   const renderCourseSubitemsL1 = (course) => {
@@ -137,6 +135,7 @@ const CourseStats = ({
         itemsPerCurricula:
           courseTopicCounts.find((c) => c.value === t.value)?.count || 0,
         type: "courseTopic",
+        courseRef: course.textValue,
         children: renderTopicSubitems(course, t.value),
       }));
 
@@ -165,21 +164,27 @@ const CourseStats = ({
           .map((a) => ({
             key: a.value,
             curriculaLabel: a.label,
-            itemsPerCurricula: 0,
+            itemsPerCurricula:
+              ibObjectivesCounts.find((app) => app.value === a.value)?.count ||
+              0,
           }));
         const skills = course.skills
           .filter((s) => s.topic === topicId)
           .map((s) => ({
             key: s.value,
             curriculaLabel: s.label,
-            itemsPerCurricula: 0,
+            itemsPerCurricula:
+              ibObjectivesCounts.find((skill) => skill.value === s.value)
+                ?.count || 0,
           }));
         const understandings = course.understandings
           .filter((u) => u.topic === topicId)
           .map((u) => ({
             key: u.value,
             curriculaLabel: u.label,
-            itemsPerCurricula: 0,
+            itemsPerCurricula:
+              ibObjectivesCounts.find((und) => und.value === u.value)?.count ||
+              0,
           }));
         let returnArray = [];
         applications.length &&

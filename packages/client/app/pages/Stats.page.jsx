@@ -12,6 +12,7 @@ import {
   GET_COURSE_TOPIC_STATS,
   GET_LO_STATS,
   GET_EK_STATS,
+  GET_IB_LO_STATS,
 } from "../graphql";
 import { H1, Form, Layout, Select, TabsStyled as Tabs } from "ui";
 import { TopicStats, ItemTypeStats, BloomsLevelStats, CourseStats } from "ui";
@@ -20,16 +21,16 @@ import { useEffect } from "react";
 
 const filterOptions = [
   {
-    label: "All",
-    value: "",
-  },
-  {
     label: "Published",
     value: "published",
   },
   {
     label: "Submitted but still in editorial process",
     value: "submitted",
+  },
+  {
+    label: "All",
+    value: "",
   },
 ];
 
@@ -66,9 +67,10 @@ const StatsPage = () => {
   const [courseTopicCounts, setCourseTopicCounts] = useState([]);
   const [learningObjectivesCounts, setLearningObjectivesCounts] = useState([]);
   const [essentialKnowledgeCounts, setEssentialKnowledgeCounts] = useState([]);
+  const [ibObjectivesCounts, setIbObjectivesCounts] = useState([]);
 
   const [loading, setLoading] = useState(false);
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("published");
   const [activeKey, setActiveKey] = useState("bytopic");
 
   const [getTopicStats] = useLazyQuery(GET_TOPICS_STATS);
@@ -80,6 +82,7 @@ const StatsPage = () => {
   const [getCourseTopicStats] = useLazyQuery(GET_COURSE_TOPIC_STATS);
   const [getLearningObjectivesStats] = useLazyQuery(GET_LO_STATS);
   const [getEssentialKnowledgeStats] = useLazyQuery(GET_EK_STATS);
+  const [getIbObjectivesStats] = useLazyQuery(GET_IB_LO_STATS);
 
   useEffect(() => {
     if (metadata) {
@@ -153,7 +156,7 @@ const StatsPage = () => {
     });
   };
 
-  const onExpandCourseRow = ({ key, type }) => {
+  const onExpandCourseRow = ({ key, type, courseRef }) => {
     let curriculaMutation;
     switch (type) {
       case "course":
@@ -163,7 +166,9 @@ const StatsPage = () => {
         curriculaMutation = getCourseTopicStats;
         break;
       case "courseTopic":
-        curriculaMutation = getLearningObjectivesStats;
+        courseRef === "biBiology" || courseRef === "biEnvironmentalScience"
+          ? (curriculaMutation = getIbObjectivesStats)
+          : (curriculaMutation = getLearningObjectivesStats);
         break;
       case "learningObjective":
         curriculaMutation = getEssentialKnowledgeStats;
@@ -194,6 +199,9 @@ const StatsPage = () => {
             break;
           case "getEssentialKnowledgeStats":
             setEssentialKnowledgeCounts(mergeState);
+            break;
+          case "getIbObjectivesStats":
+            setIbObjectivesCounts(mergeState);
             break;
           default:
             break;
@@ -252,6 +260,7 @@ const StatsPage = () => {
           coursesCounts={courseCounts}
           courseTopicCounts={courseTopicCounts}
           essentialKnowledgeCounts={essentialKnowledgeCounts}
+          ibObjectivesCounts={ibObjectivesCounts}
           unitsCounts={unitCounts}
           learningObjectivesCounts={learningObjectivesCounts}
           loading={loading}
@@ -270,7 +279,7 @@ const StatsPage = () => {
     <Layout>
       <Layout.Content>
         <PageHeader>Stats</PageHeader>
-        <Form layout="vertical" initialValues={{ status: "" }}>
+        <Form layout="vertical" initialValues={{ status: statusFilter }}>
           <Form.Item
             name="status"
             label={

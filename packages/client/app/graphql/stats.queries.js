@@ -81,6 +81,15 @@ const GET_EK_STATS = gql`
   }
 `
 
+const GET_IB_LO_STATS = gql`
+  query GetIbObjectivesStats($key: String!, $status: String!) {
+    getIbObjectivesStats(key: $key, status: $status) {
+      value
+      count
+    }
+  }
+`
+
 export {
   GET_TOPICS_STATS,
   GET_SUBTOPICS_STATS,
@@ -91,4 +100,5 @@ export {
   GET_COURSE_TOPIC_STATS,
   GET_LO_STATS,
   GET_EK_STATS,
+  GET_IB_LO_STATS,
 }
