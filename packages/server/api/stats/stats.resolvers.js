@@ -9,6 +9,8 @@ const {
   getLearningObjectivesStats,
   getEssentialKnowledgeStats,
   getIbObjectivesStats,
+  getAamcConceptStats,
+  getAamcCategoryStats,
 } = require('../../controllers/stats.controller')
 
 const getTopicStatsResolver = async (_, { status }) => {
@@ -51,6 +53,14 @@ const getIbObjectivesStatsResolver = async (_, { key, status }) => {
   return getIbObjectivesStats(key, status)
 }
 
+const getAamcConceptStatsResolver = async (_, { status }) => {
+  return getAamcConceptStats(status)
+}
+
+const getAamcCategoryStatsResolver = async (_, { key, status }) => {
+  return getAamcCategoryStats(key, status)
+}
+
 module.exports = {
   Query: {
     getTopicStats: getTopicStatsResolver,
@@ -63,5 +73,7 @@ module.exports = {
     getLearningObjectivesStats: getLearningObjectivesStatsResolver,
     getEssentialKnowledgeStats: getEssentialKnowledgeStatsResolver,
     getIbObjectivesStats: getIbObjectivesStatsResolver,
+    getAamcConceptStats: getAamcConceptStatsResolver,
+    getAamcCategoryStats: getAamcCategoryStatsResolver,
   },
 }

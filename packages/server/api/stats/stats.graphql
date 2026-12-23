@@ -16,4 +16,7 @@ extend type Query {
   getEssentialKnowledgeStats(key: String!, status: String!): [Stats]!
   # for subdivisions of IB course topics
   getIbObjectivesStats(key: String!, status: String!): [Stats]!
+  # AAMC
+  getAamcConceptStats(status: String!): [Stats]!
+  getAamcCategoryStats(key: String!, status: String!): [Stats]!
 }

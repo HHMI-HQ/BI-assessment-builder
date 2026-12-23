@@ -602,6 +602,8 @@ const permissions = {
     getLearningObjectivesStats: isAdmin,
     getEssentialKnowledgeStats: isAdmin,
     getIbObjectivesStats: isAdmin,
+    getAamcConceptStats: isAdmin,
+    getAamcCategoryStats: isAdmin,
   },
 }
 
