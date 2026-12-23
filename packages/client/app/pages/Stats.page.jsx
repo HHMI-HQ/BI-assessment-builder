@@ -13,6 +13,8 @@ import {
   GET_LO_STATS,
   GET_EK_STATS,
   GET_IB_LO_STATS,
+  GET_AAMC_CONCEPT_STATS,
+  GET_AAMC_CATEGORY_STATS,
 } from "../graphql";
 import { H1, Form, Layout, Select, TabsStyled as Tabs } from "ui";
 import { TopicStats, ItemTypeStats, BloomsLevelStats, CourseStats } from "ui";
@@ -68,6 +70,8 @@ const StatsPage = () => {
   const [learningObjectivesCounts, setLearningObjectivesCounts] = useState([]);
   const [essentialKnowledgeCounts, setEssentialKnowledgeCounts] = useState([]);
   const [ibObjectivesCounts, setIbObjectivesCounts] = useState([]);
+  const [aamcConceptCounts, setAamcConceptCounts] = useState([]);
+  const [aamcCategoryCounts, setAamcCategoryCounts] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("published");
@@ -83,6 +87,8 @@ const StatsPage = () => {
   const [getLearningObjectivesStats] = useLazyQuery(GET_LO_STATS);
   const [getEssentialKnowledgeStats] = useLazyQuery(GET_EK_STATS);
   const [getIbObjectivesStats] = useLazyQuery(GET_IB_LO_STATS);
+  const [getAamcConceptStats] = useLazyQuery(GET_AAMC_CONCEPT_STATS);
+  const [getAamcCategoryStats] = useLazyQuery(GET_AAMC_CATEGORY_STATS);
 
   useEffect(() => {
     if (metadata) {
@@ -173,6 +179,12 @@ const StatsPage = () => {
       case "learningObjective":
         curriculaMutation = getEssentialKnowledgeStats;
         break;
+      case "aamc":
+        curriculaMutation = getAamcConceptStats;
+        break;
+      case "aamc-concept":
+        curriculaMutation = getAamcCategoryStats;
+        break;
       default:
         break;
     }
@@ -202,6 +214,12 @@ const StatsPage = () => {
             break;
           case "getIbObjectivesStats":
             setIbObjectivesCounts(mergeState);
+            break;
+          case "getAamcConceptStats":
+            setAamcConceptCounts(mergeState);
+            break;
+          case "getAamcCategoryStats":
+            setAamcCategoryCounts(mergeState);
             break;
           default:
             break;
@@ -257,6 +275,8 @@ const StatsPage = () => {
       key: "bycourse",
       children: (
         <CourseStats
+          aamcCategoryCounts={aamcCategoryCounts}
+          aamcConceptCounts={aamcConceptCounts}
           coursesCounts={courseCounts}
           courseTopicCounts={courseTopicCounts}
           essentialKnowledgeCounts={essentialKnowledgeCounts}

@@ -8,14 +8,22 @@ const StyledTable = styled(Table)`
   .ant-table-row-level-1 {
     background-color: ${th("colorBackgroundHue")};
   }
-  .ant-table-row[data-row-key^="label-"] td {
-    background-color: ${th("colorBackgroundHue")};
-    color: ${th("colorSecondary")};
-    font-size: ${th("fontSizeBaseSmall")};
-    padding-block: ${grid(1)};
-
-    &:hover {
+  .ant-table-row[data-row-key^="label-"] {
+    :not([data-row-key~="category-meta"]) td {
       background-color: ${th("colorBackgroundHue")};
+      color: ${th("colorSecondary")};
+      font-size: ${th("fontSizeBaseSmall")};
+      padding-block: ${grid(1)};
+      &:hover {
+        background-color: ${th("colorBackgroundHue")};
+      }
+    }
+    &[data-row-key~="category-meta"] td {
+      background-color: ${th("colorBackgroundHue")};
+      color: ${th("colorSecondary")};
+      &:hover {
+        background-color: ${th("colorBackgroundHue")};
+      }
     }
   }
 `;
@@ -32,8 +40,11 @@ const CourseStats = ({
   learningObjectivesCounts = [],
   essentialKnowledgeCounts = [],
   ibObjectivesCounts = [],
+  aamcConceptCounts = [],
+  aamcCategoryCounts = [],
 }) => {
   const { metadata } = useMetadata();
+  console.log(metadata);
 
   const renderCourseSubitemsL1 = (course) => {
     let units;
@@ -92,9 +103,10 @@ const CourseStats = ({
           children: renderUnitSubitems(course, unit.value),
         }));
 
-        //   add Vision & Change and AAMC Phuture Physicians frameworks
+        const aamc = introToBioMetaCategory("aamc");
+        const vc = introToBioMetaCategory("visionAndChange");
 
-        return units;
+        return [...units, ...vc, ...aamc];
 
       case "ngss":
         const practices = course.practices.map((p) => ({
@@ -128,6 +140,53 @@ const CourseStats = ({
           ...disciplinaryCoreIdeas,
         ];
 
+      default:
+        break;
+    }
+  };
+
+  const introToBioMetaCategory = (which) => {
+    switch (which) {
+      case "aamc":
+        return [
+          {
+            key: "label-aamc category-meta",
+            curriculaLabel: "AAMC Future Physicians",
+            type: "aamc",
+            children: [
+              ...metadata.introToBioMeta
+                .find((m) => m.textValue === "aamcFuturePhysicians")
+                .concepts.map((c) => ({
+                  key: c.value,
+                  curriculaLabel: c.label,
+                  itemsPerCurricula:
+                    aamcConceptCounts.find((conc) => conc.value === c.value)
+                      ?.count || 0,
+                  type: "aamc-concept",
+                  children: metadata.introToBioMeta
+                    .find((m) => m.textValue === "aamcFuturePhysicians")
+                    .categories.filter((cat) => cat.concept === c.value)
+                    .map((cat) => ({
+                      key: cat.value,
+                      curriculaLabel: cat.label,
+                      itemsPerCurricula:
+                        aamcCategoryCounts.find(
+                          (categ) => categ.value === cat.value,
+                        )?.count || 0,
+                    })),
+                })),
+            ],
+          },
+        ];
+
+      case "visionAndChange":
+        return [
+          {
+            key: "label-vc category-meta",
+            curriculaLabel: "Vision and Change",
+            children: [],
+          },
+        ];
       default:
         break;
     }

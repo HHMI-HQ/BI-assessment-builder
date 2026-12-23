@@ -90,6 +90,24 @@ const GET_IB_LO_STATS = gql`
   }
 `
 
+const GET_AAMC_CONCEPT_STATS = gql`
+  query GetAamcConceptStats($status: String!) {
+    getAamcConceptStats(status: $status) {
+      value
+      count
+    }
+  }
+`
+
+const GET_AAMC_CATEGORY_STATS = gql`
+  query GetAamcCategoryStats($key: String!, $status: String!) {
+    getAamcCategoryStats(key: $key, status: $status) {
+      value
+      count
+    }
+  }
+`
+
 export {
   GET_TOPICS_STATS,
   GET_SUBTOPICS_STATS,
@@ -101,4 +119,6 @@ export {
   GET_LO_STATS,
   GET_EK_STATS,
   GET_IB_LO_STATS,
+  GET_AAMC_CONCEPT_STATS,
+  GET_AAMC_CATEGORY_STATS,
 }
