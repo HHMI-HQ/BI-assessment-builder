@@ -9,7 +9,7 @@ const StyledTable = styled(Table)`
     background-color: ${th("colorBackgroundHue")};
   }
   .ant-table-row[data-row-key^="label-"] {
-    :not([data-row-key~="category-meta"]) td {
+    &:not([data-row-key~="category-meta"]) td {
       background-color: ${th("colorBackgroundHue")};
       color: ${th("colorSecondary")};
       font-size: ${th("fontSizeBaseSmall")};
@@ -103,7 +103,7 @@ const CourseStats = ({
           children: renderUnitSubitems(course, unit.value),
         }));
 
-        const aamc = introToBioMetaCategory("aamc");
+        const aamc = introToBioMetaCategory("aamcFuturePhysicians");
         const vc = introToBioMetaCategory("visionAndChange");
 
         return [...units, ...vc, ...aamc];
@@ -146,36 +146,35 @@ const CourseStats = ({
   };
 
   const introToBioMetaCategory = (which) => {
+    const metaframework = metadata.introToBioMeta.find(
+      (m) => m.textValue === which,
+    );
+
     switch (which) {
-      case "aamc":
+      case "aamcFuturePhysicians":
         return [
           {
             key: "label-aamc category-meta",
             curriculaLabel: "AAMC Future Physicians",
             type: "aamc",
-            children: [
-              ...metadata.introToBioMeta
-                .find((m) => m.textValue === "aamcFuturePhysicians")
-                .concepts.map((c) => ({
-                  key: c.value,
-                  curriculaLabel: c.label,
+            children: metaframework.concepts.map((c) => ({
+              key: c.value,
+              curriculaLabel: c.label,
+              itemsPerCurricula:
+                aamcConceptCounts.find((conc) => conc.value === c.value)
+                  ?.count || 0,
+              type: "aamc-concept",
+              children: metaframework.categories
+                .filter((cat) => cat.concept === c.value)
+                .map((cat) => ({
+                  key: cat.value,
+                  curriculaLabel: cat.label,
                   itemsPerCurricula:
-                    aamcConceptCounts.find((conc) => conc.value === c.value)
-                      ?.count || 0,
-                  type: "aamc-concept",
-                  children: metadata.introToBioMeta
-                    .find((m) => m.textValue === "aamcFuturePhysicians")
-                    .categories.filter((cat) => cat.concept === c.value)
-                    .map((cat) => ({
-                      key: cat.value,
-                      curriculaLabel: cat.label,
-                      itemsPerCurricula:
-                        aamcCategoryCounts.find(
-                          (categ) => categ.value === cat.value,
-                        )?.count || 0,
-                    })),
+                    aamcCategoryCounts.find(
+                      (categ) => categ.value === cat.value,
+                    )?.count || 0,
                 })),
-            ],
+            })),
           },
         ];
 
@@ -184,7 +183,55 @@ const CourseStats = ({
           {
             key: "label-vc category-meta",
             curriculaLabel: "Vision and Change",
-            children: [],
+            children: [
+              {
+                key: "label-concepts category-meta",
+                curriculaLabel: "Core Concepts",
+                itemsPerCurricula: 0,
+                children: metaframework.coreConcepts.map((cc) => ({
+                  key: cc.value,
+                  curriculaLabel: cc.label,
+                  itemsPerCurricula: 0,
+                  children: metaframework.subdisciplines
+                    .filter((sd) => sd.coreConcept === cc.value)
+                    .map((sd) => ({
+                      key: sd.value,
+                      curriculaLabel: sd.label,
+                      itemsPerCurricula: 0,
+                      children: metaframework.subdisciplineStatements
+                        .filter((sds) => sds.subdiscipline === sd.value)
+                        .map((sds) => ({
+                          key: sds.value,
+                          curriculaLabel: sds.label,
+                          itemsPerCurricula: 0,
+                        })),
+                    })),
+                })),
+              },
+              {
+                key: "label-competencies category-meta",
+                curriculaLabel: "Core Competencies",
+                children: metaframework.coreCompetencies.map((c) => ({
+                  key: c.value,
+                  curriculaLabel: c.label,
+                  itemsPerCurricula: 0,
+                  children: metaframework.subcompetencies
+                    .filter((sc) => sc.coreCompetence === c.value)
+                    .map((sc) => ({
+                      key: sc.value,
+                      curriculaLabel: sc.label,
+                      itemsPerCurricula: 0,
+                      children: metaframework.subcompetenceStatements
+                        .filter((scs) => scs.subcompetence === sc.value)
+                        .map((scs) => ({
+                          key: scs.value,
+                          curriculaLabel: scs.label,
+                          itemsPerCurricula: 0,
+                        })),
+                    })),
+                })),
+              },
+            ],
           },
         ];
       default:
