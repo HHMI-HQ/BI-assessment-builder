@@ -420,13 +420,24 @@ const getUnitStats = async (course, status = '') => {
         .flat()
         .map(c => c.units)
         .flat()
-        .reduce((acc, { unit }) => {
+        .reduce((acc, { unit, sciencePractice }) => {
           // if (selectedCourse.units.findIndex(s => s.courseId === cid) !== -1) {
-          const existing = acc.find(item => item.value === unit)
-          if (existing) {
-            existing.count += 1
-          } else {
-            acc.push({ value: unit, count: 1 })
+          if (unit) {
+            const existing = acc.find(item => item.value === unit)
+            if (existing) {
+              existing.count += 1
+            } else {
+              acc.push({ value: unit, count: 1 })
+            }
+          }
+
+          if (sciencePractice) {
+            const existing = acc.find(item => item.value === sciencePractice)
+            if (existing) {
+              existing.count += 1
+            } else {
+              acc.push({ value: sciencePractice, count: 1 })
+            }
           }
           return acc
           // // }

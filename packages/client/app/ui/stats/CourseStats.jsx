@@ -52,13 +52,17 @@ const CourseStats = ({
         const sciencePractices = course.sciencePractices?.map((sp) => ({
           key: sp.value,
           curriculaLabel: sp.label,
-          itemsPerCurricula: 0,
+          itemsPerCurricula:
+            unitsCounts.find((s) => s.value === sp.value)?.count || 0,
         }));
 
         if (sciencePractices.length) {
-          units.unshift({ key: "label-units", curriculaLabel: "Unit" });
+          units.unshift({
+            key: `label-units-${course.value}`,
+            curriculaLabel: "Unit",
+          });
           sciencePractices.unshift({
-            key: "label-sp",
+            key: `label-sp-${course.value}`,
             curriculaLabel: "Science Practice",
           });
         }
@@ -234,8 +238,6 @@ const CourseStats = ({
           0,
       }));
   };
-
-  console.log(metadata.frameworks);
 
   const dataSource = metadata.frameworks.map((course) => ({
     key: course.value,
