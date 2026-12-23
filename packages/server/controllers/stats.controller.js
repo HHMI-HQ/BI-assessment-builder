@@ -415,13 +415,13 @@ const getUnitStats = async (course, status = '') => {
     case 'apEnvironmentalScience':
     case 'biBiology':
     case 'biEnvironmentalScience':
+    case 'introBioForMajors':
       counts = data
         .map(q => q.courses)
         .flat()
         .map(c => c.units)
         .flat()
         .reduce((acc, { unit, sciencePractice }) => {
-          // if (selectedCourse.units.findIndex(s => s.courseId === cid) !== -1) {
           if (unit) {
             const existing = acc.find(item => item.value === unit)
             if (existing) {
@@ -430,7 +430,6 @@ const getUnitStats = async (course, status = '') => {
               acc.push({ value: unit, count: 1 })
             }
           }
-
           if (sciencePractice) {
             const existing = acc.find(item => item.value === sciencePractice)
             if (existing) {
@@ -440,8 +439,6 @@ const getUnitStats = async (course, status = '') => {
             }
           }
           return acc
-          // // }
-          // return acc
         }, [])
 
       return counts

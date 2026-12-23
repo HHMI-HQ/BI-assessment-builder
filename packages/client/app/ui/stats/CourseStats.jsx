@@ -86,7 +86,10 @@ const CourseStats = ({
         units = course.units.map((unit) => ({
           key: unit.value,
           curriculaLabel: unit.label,
-          itemsPerCurricula: 0,
+          itemsPerCurricula:
+            unitsCounts.find((s) => s.value === unit.value)?.count || 0,
+          type: "unit",
+          children: renderUnitSubitems(course, unit.value),
         }));
 
         //   add Vision & Change and AAMC Phuture Physicians frameworks
@@ -150,6 +153,7 @@ const CourseStats = ({
     switch (course.textValue) {
       case "apBiology":
       case "apEnvironmentalScience":
+      case "introBioForMajors":
         return course.learningObjectives
           .filter((lo) => lo.topic === topicId)
           .map((lo) => ({
@@ -159,7 +163,9 @@ const CourseStats = ({
               learningObjectivesCounts.find((l) => l.value === lo.value)
                 ?.count || 0,
             type: "learningObjective",
-            children: renderEssentialKnowledge(course, lo.value),
+            ...(course.textValue !== "introBioForMajors" && {
+              children: renderEssentialKnowledge(course, lo.value),
+            }),
           }));
       case "biBiology":
       case "biEnvironmentalScience":
