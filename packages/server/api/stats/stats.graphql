@@ -19,4 +19,8 @@ extend type Query {
   # AAMC
   getAamcConceptStats(status: String!): [Stats]!
   getAamcCategoryStats(key: String!, status: String!): [Stats]!
+  # Vision and Change
+  getCoreConceptsStats(status: String!): [Stats]!
+  getSubdisciplineStats(key: String!, status: String!): [Stats]!
+  getSubdisciplineStatementStats(key: String!, status: String!): [Stats]!
 }

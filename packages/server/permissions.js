@@ -604,6 +604,9 @@ const permissions = {
     getIbObjectivesStats: isAdmin,
     getAamcConceptStats: isAdmin,
     getAamcCategoryStats: isAdmin,
+    getCoreConceptsStats: isAdmin,
+    getSubdisciplineStats: isAdmin,
+    getSubdisciplineStatementStats: isAdmin,
   },
 }
 
