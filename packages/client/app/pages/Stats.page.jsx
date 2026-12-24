@@ -15,6 +15,9 @@ import {
   GET_IB_LO_STATS,
   GET_AAMC_CONCEPT_STATS,
   GET_AAMC_CATEGORY_STATS,
+  GET_CORE_CONCEPT_STATS,
+  GET_SUBDISCIPLINE_STATS,
+  GET_SUBDISCIPLINE_STATEMENT_STATS,
 } from "../graphql";
 import { H1, Form, Layout, Select, TabsStyled as Tabs } from "ui";
 import { TopicStats, ItemTypeStats, BloomsLevelStats, CourseStats } from "ui";
@@ -72,6 +75,10 @@ const StatsPage = () => {
   const [ibObjectivesCounts, setIbObjectivesCounts] = useState([]);
   const [aamcConceptCounts, setAamcConceptCounts] = useState([]);
   const [aamcCategoryCounts, setAamcCategoryCounts] = useState([]);
+  const [coreConceptCounts, setCoreConceptCounts] = useState([]);
+  const [subdisciplineCounts, setSubdisciplineCounts] = useState([]);
+  const [subdisciplineStatementCounts, setSubdisciplineStatementCounts] =
+    useState([]);
 
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("published");
@@ -89,6 +96,11 @@ const StatsPage = () => {
   const [getIbObjectivesStats] = useLazyQuery(GET_IB_LO_STATS);
   const [getAamcConceptStats] = useLazyQuery(GET_AAMC_CONCEPT_STATS);
   const [getAamcCategoryStats] = useLazyQuery(GET_AAMC_CATEGORY_STATS);
+  const [getCoreConceptsStats] = useLazyQuery(GET_CORE_CONCEPT_STATS);
+  const [getSubdisciplineStats] = useLazyQuery(GET_SUBDISCIPLINE_STATS);
+  const [getSubdisciplineStatementStats] = useLazyQuery(
+    GET_SUBDISCIPLINE_STATEMENT_STATS,
+  );
 
   useEffect(() => {
     if (metadata) {
@@ -185,6 +197,15 @@ const StatsPage = () => {
       case "aamc-concept":
         curriculaMutation = getAamcCategoryStats;
         break;
+      case "coreConceptsRoot":
+        curriculaMutation = getCoreConceptsStats;
+        break;
+      case "coreConcept":
+        curriculaMutation = getSubdisciplineStats;
+        break;
+      case "subdiscipline":
+        curriculaMutation = getSubdisciplineStatementStats;
+        break;
       default:
         break;
     }
@@ -220,6 +241,15 @@ const StatsPage = () => {
             break;
           case "getAamcCategoryStats":
             setAamcCategoryCounts(mergeState);
+            break;
+          case "getCoreConceptsStats":
+            setCoreConceptCounts(mergeState);
+            break;
+          case "getSubdisciplineStats":
+            setSubdisciplineCounts(mergeState);
+            break;
+          case "getSubdisciplineStatementStats":
+            setSubdisciplineStatementCounts(mergeState);
             break;
           default:
             break;
@@ -277,6 +307,9 @@ const StatsPage = () => {
         <CourseStats
           aamcCategoryCounts={aamcCategoryCounts}
           aamcConceptCounts={aamcConceptCounts}
+          coreConceptCounts={coreConceptCounts}
+          subdisciplineCounts={subdisciplineCounts}
+          subdisciplineStatementCounts={subdisciplineStatementCounts}
           coursesCounts={courseCounts}
           courseTopicCounts={courseTopicCounts}
           essentialKnowledgeCounts={essentialKnowledgeCounts}

@@ -108,6 +108,33 @@ const GET_AAMC_CATEGORY_STATS = gql`
   }
 `
 
+const GET_CORE_CONCEPT_STATS = gql`
+  query GetCoreConceptsStats($status: String!) {
+    getCoreConceptsStats(status: $status) {
+      value
+      count
+    }
+  }
+`
+
+const GET_SUBDISCIPLINE_STATS = gql`
+  query GetSubdisciplineStats($key: String!, $status: String!) {
+    getSubdisciplineStats(key: $key, status: $status) {
+      value
+      count
+    }
+  }
+`
+
+const GET_SUBDISCIPLINE_STATEMENT_STATS = gql`
+  query GetSubdisciplineStatementStats($key: String!, $status: String!) {
+    getSubdisciplineStatementStats(key: $key, status: $status) {
+      value
+      count
+    }
+  }
+`
+
 export {
   GET_TOPICS_STATS,
   GET_SUBTOPICS_STATS,
@@ -121,4 +148,7 @@ export {
   GET_IB_LO_STATS,
   GET_AAMC_CONCEPT_STATS,
   GET_AAMC_CATEGORY_STATS,
+  GET_CORE_CONCEPT_STATS,
+  GET_SUBDISCIPLINE_STATS,
+  GET_SUBDISCIPLINE_STATEMENT_STATS,
 }

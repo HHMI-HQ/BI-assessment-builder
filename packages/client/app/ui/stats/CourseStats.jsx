@@ -42,6 +42,9 @@ const CourseStats = ({
   ibObjectivesCounts = [],
   aamcConceptCounts = [],
   aamcCategoryCounts = [],
+  coreConceptCounts = [],
+  subdisciplineCounts = [],
+  subdisciplineStatementCounts = [],
 }) => {
   const { metadata } = useMetadata();
   console.log(metadata);
@@ -187,23 +190,35 @@ const CourseStats = ({
               {
                 key: "label-concepts category-meta",
                 curriculaLabel: "Core Concepts",
-                itemsPerCurricula: 0,
+                // itemsPerCurricula: 0,
+                type: "coreConceptsRoot",
                 children: metaframework.coreConcepts.map((cc) => ({
                   key: cc.value,
                   curriculaLabel: cc.label,
-                  itemsPerCurricula: 0,
+                  type: "coreConcept",
+                  itemsPerCurricula:
+                    coreConceptCounts.find(
+                      (coreConcept) => coreConcept.value === cc.value,
+                    )?.count || 0,
                   children: metaframework.subdisciplines
                     .filter((sd) => sd.coreConcept === cc.value)
                     .map((sd) => ({
                       key: sd.value,
                       curriculaLabel: sd.label,
-                      itemsPerCurricula: 0,
+                      itemsPerCurricula:
+                        subdisciplineCounts.find(
+                          (subdis) => subdis.value === sd.value,
+                        )?.count || 0,
+                      type: "subdiscipline",
                       children: metaframework.subdisciplineStatements
                         .filter((sds) => sds.subdiscipline === sd.value)
                         .map((sds) => ({
                           key: sds.value,
                           curriculaLabel: sds.label,
-                          itemsPerCurricula: 0,
+                          itemsPerCurricula:
+                            subdisciplineStatementCounts.find(
+                              (statements) => statements.value === sds.value,
+                            )?.count || 0,
                         })),
                     })),
                 })),
