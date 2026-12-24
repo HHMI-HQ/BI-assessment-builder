@@ -4,7 +4,12 @@ import { Link } from "react-router";
 import PropTypes from "prop-types";
 import styled from "styled-components";
 import { grid, th, darken } from "@coko/client";
-import { EditOutlined, LogoutOutlined, TagsFilled } from "@ant-design/icons";
+import {
+  EditOutlined,
+  LogoutOutlined,
+  TagsFilled,
+  BarChartOutlined,
+} from "@ant-design/icons";
 import logoMobile from "../assets/hhmi-logo-white-sm.svg";
 import manageTeamIcon from "../assets/team.svg";
 import manageUserIcon from "../assets/manageuser.svg";
@@ -716,6 +721,13 @@ const createHeaderLinksObject = ({
         onClick,
         renderIf: canManageResources,
         icon: <TagsFilled style={{ margin: "0 .5rem" }} />,
+      },
+      {
+        link: links.stats,
+        text: "Stats",
+        onClick,
+        renderIf: canManageResources,
+        icon: <BarChartOutlined style={{ margin: "0 .5rem" }} />,
       },
       {
         link: links.profile,

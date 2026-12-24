@@ -591,6 +591,25 @@ const permissions = {
     userNotifications: isActive,
     // Reviews
     getReview: isReviewer,
+    // Stats
+    getTopicStats: isAdmin,
+    getSubtopicStats: isAdmin,
+    getItemTypeStats: isAdmin,
+    getBloomsLevelStats: isAdmin,
+    getCourseStats: isAdmin,
+    getUnitStats: isAdmin,
+    getCourseTopicStats: isAdmin,
+    getLearningObjectivesStats: isAdmin,
+    getEssentialKnowledgeStats: isAdmin,
+    getIbObjectivesStats: isAdmin,
+    getAamcConceptStats: isAdmin,
+    getAamcCategoryStats: isAdmin,
+    getCoreConceptsStats: isAdmin,
+    getSubdisciplineStats: isAdmin,
+    getSubdisciplineStatementStats: isAdmin,
+    getCoreCompetencesStats: isAdmin,
+    getSubcompetenceStats: isAdmin,
+    getSubcompetenceStatementStats: isAdmin,
   },
 }
 

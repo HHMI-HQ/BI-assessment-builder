@@ -13,6 +13,7 @@ const chat = require('./chat')
 const notification = require('./notification')
 const review = require('./review')
 const report = require('./report')
+const stats = require('./stats')
 
 module.exports = {
   typeDefs: [
@@ -29,6 +30,7 @@ module.exports = {
     notification.typeDefs,
     review.typeDefs,
     report.typeDefs,
+    stats.typeDefs,
   ].join(' '),
   resolvers: merge(
     {},
@@ -45,5 +47,6 @@ module.exports = {
     notification.resolvers,
     review.resolvers,
     report.resolvers,
+    stats.resolvers,
   ),
 }

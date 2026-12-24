@@ -26,7 +26,8 @@ import {
   Notifications,
   ManageResources,
   ManageMetadata,
-  // QuestionContentEditingPage,
+  QuestionContentEditingPage,
+  StatsPage,
 } from "./pages";
 
 const RequireProfile = ({ children }) => {
@@ -131,15 +132,14 @@ const AppRoutes = (): ReactNode => {
           </Authenticated>
         }
       />
-      {/* <Route
-        exact
+      <Route
         path="/secret-editing-page"
-        render={() => (
-            <Authenticated>
+        element={
+          <Authenticated>
             <QuestionContentEditingPage />
-            </Authenticated>
-        )}
-        /> */}
+          </Authenticated>
+        }
+      />
 
       <Route
         path="/manage-teams"
@@ -227,6 +227,14 @@ const AppRoutes = (): ReactNode => {
             <ComplexItemSet />
           </Authenticated>
         }
+      />
+      <Route
+        element={
+          <Authenticated>
+            <StatsPage />
+          </Authenticated>
+        }
+        path="/stats"
       />
       <Route element={<DeactivatedUser />} path="/deactivated-user" />
       {/* Static pages hosted elsewhere */}

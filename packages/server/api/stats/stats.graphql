@@ -1,0 +1,29 @@
+type Stats {
+  id: ID
+  value: String!
+  count: Int!
+}
+
+extend type Query {
+  getTopicStats(status: String!): [Stats]!
+  getSubtopicStats(topic: String!, status: String!): [Stats]!
+  getItemTypeStats(status: String!): [Stats]!
+  getBloomsLevelStats(status: String!): [Stats]!
+  getCourseStats(status: String!): [Stats]!
+  getUnitStats(key: String!, status: String!): [Stats]!
+  getCourseTopicStats(key: String!, status: String!): [Stats]!
+  getLearningObjectivesStats(key: String!, status: String!): [Stats]!
+  getEssentialKnowledgeStats(key: String!, status: String!): [Stats]!
+  # for subdivisions of IB course topics
+  getIbObjectivesStats(key: String!, status: String!): [Stats]!
+  # AAMC
+  getAamcConceptStats(status: String!): [Stats]!
+  getAamcCategoryStats(key: String!, status: String!): [Stats]!
+  # Vision and Change
+  getCoreConceptsStats(status: String!): [Stats]!
+  getSubdisciplineStats(key: String!, status: String!): [Stats]!
+  getSubdisciplineStatementStats(key: String!, status: String!): [Stats]!
+  getCoreCompetencesStats(status: String!): [Stats]!
+  getSubcompetenceStats(key: String!, status: String!): [Stats]!
+  getSubcompetenceStatementStats(key: String!, status: String!): [Stats]!
+}
