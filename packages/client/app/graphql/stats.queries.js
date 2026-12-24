@@ -135,6 +135,33 @@ const GET_SUBDISCIPLINE_STATEMENT_STATS = gql`
   }
 `
 
+const GET_CORE_COMPETENCE_STATS = gql`
+  query GetCoreCompetencesStats($status: String!) {
+    getCoreCompetencesStats(status: $status) {
+      value
+      count
+    }
+  }
+`
+
+const GET_SUBCOMPETENCE_STATS = gql`
+  query GetSubcompetenceStats($key: String!, $status: String!) {
+    getSubcompetenceStats(key: $key, status: $status) {
+      value
+      count
+    }
+  }
+`
+
+const GET_SUBCOMPETENCE_STATEMENT_STATS = gql`
+  query GetSubcompetenceStatementStats($key: String!, $status: String!) {
+    getSubcompetenceStatementStats(key: $key, status: $status) {
+      value
+      count
+    }
+  }
+`
+
 export {
   GET_TOPICS_STATS,
   GET_SUBTOPICS_STATS,
@@ -151,4 +178,7 @@ export {
   GET_CORE_CONCEPT_STATS,
   GET_SUBDISCIPLINE_STATS,
   GET_SUBDISCIPLINE_STATEMENT_STATS,
+  GET_CORE_COMPETENCE_STATS,
+  GET_SUBCOMPETENCE_STATS,
+  GET_SUBCOMPETENCE_STATEMENT_STATS,
 }

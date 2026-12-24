@@ -18,6 +18,9 @@ import {
   GET_CORE_CONCEPT_STATS,
   GET_SUBDISCIPLINE_STATS,
   GET_SUBDISCIPLINE_STATEMENT_STATS,
+  GET_CORE_COMPETENCE_STATS,
+  GET_SUBCOMPETENCE_STATS,
+  GET_SUBCOMPETENCE_STATEMENT_STATS,
 } from "../graphql";
 import { H1, Form, Layout, Select, TabsStyled as Tabs } from "ui";
 import { TopicStats, ItemTypeStats, BloomsLevelStats, CourseStats } from "ui";
@@ -79,6 +82,10 @@ const StatsPage = () => {
   const [subdisciplineCounts, setSubdisciplineCounts] = useState([]);
   const [subdisciplineStatementCounts, setSubdisciplineStatementCounts] =
     useState([]);
+  const [coreCompetenceCounts, setCoreCompetenceCounts] = useState([]);
+  const [subcompetenceCounts, setSubcompetenceCounts] = useState([]);
+  const [subcompetenceStatementCounts, setSubcompetenceStatementCounts] =
+    useState([]);
 
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("published");
@@ -100,6 +107,11 @@ const StatsPage = () => {
   const [getSubdisciplineStats] = useLazyQuery(GET_SUBDISCIPLINE_STATS);
   const [getSubdisciplineStatementStats] = useLazyQuery(
     GET_SUBDISCIPLINE_STATEMENT_STATS,
+  );
+  const [getCoreCompetencesStats] = useLazyQuery(GET_CORE_COMPETENCE_STATS);
+  const [getSubcompetenceStats] = useLazyQuery(GET_SUBCOMPETENCE_STATS);
+  const [getSubcompetenceStatementStats] = useLazyQuery(
+    GET_SUBCOMPETENCE_STATEMENT_STATS,
   );
 
   useEffect(() => {
@@ -206,6 +218,15 @@ const StatsPage = () => {
       case "subdiscipline":
         curriculaMutation = getSubdisciplineStatementStats;
         break;
+      case "coreCompetencesRoot":
+        curriculaMutation = getCoreCompetencesStats;
+        break;
+      case "coreCompetence":
+        curriculaMutation = getSubcompetenceStats;
+        break;
+      case "subcompetence":
+        curriculaMutation = getSubcompetenceStatementStats;
+        break;
       default:
         break;
     }
@@ -250,6 +271,15 @@ const StatsPage = () => {
             break;
           case "getSubdisciplineStatementStats":
             setSubdisciplineStatementCounts(mergeState);
+            break;
+          case "getCoreCompetencesStats":
+            setCoreCompetenceCounts(mergeState);
+            break;
+          case "getSubcompetenceStats":
+            setSubcompetenceCounts(mergeState);
+            break;
+          case "getSubcompetenceStatementStats":
+            setSubcompetenceStatementCounts(mergeState);
             break;
           default:
             break;
@@ -310,6 +340,9 @@ const StatsPage = () => {
           coreConceptCounts={coreConceptCounts}
           subdisciplineCounts={subdisciplineCounts}
           subdisciplineStatementCounts={subdisciplineStatementCounts}
+          coreCompetenceCounts={coreCompetenceCounts}
+          subcompetenceCounts={subcompetenceCounts}
+          subcompetenceStatementCounts={subcompetenceStatementCounts}
           coursesCounts={courseCounts}
           courseTopicCounts={courseTopicCounts}
           essentialKnowledgeCounts={essentialKnowledgeCounts}

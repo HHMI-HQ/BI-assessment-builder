@@ -45,9 +45,18 @@ const CourseStats = ({
   coreConceptCounts = [],
   subdisciplineCounts = [],
   subdisciplineStatementCounts = [],
+  coreCompetenceCounts = [],
+  subcompetenceCounts = [],
+  subcompetenceStatementCounts = [],
 }) => {
   const { metadata } = useMetadata();
   console.log(metadata);
+  console.log("coreCompetenceCounts");
+  console.log(coreCompetenceCounts);
+  console.log("subcompetenceCounts");
+  console.log(subcompetenceCounts);
+  console.log("subcompetenceStatementCounts");
+  console.log(subcompetenceStatementCounts);
 
   const renderCourseSubitemsL1 = (course) => {
     let units;
@@ -226,22 +235,33 @@ const CourseStats = ({
               {
                 key: "label-competencies category-meta",
                 curriculaLabel: "Core Competencies",
+                type: "coreCompetencesRoot",
                 children: metaframework.coreCompetencies.map((c) => ({
                   key: c.value,
                   curriculaLabel: c.label,
-                  itemsPerCurricula: 0,
+                  itemsPerCurricula:
+                    coreCompetenceCounts.find((cc) => cc.value === c.value)
+                      ?.count || 0,
+                  type: "coreCompetence",
                   children: metaframework.subcompetencies
                     .filter((sc) => sc.coreCompetence === c.value)
                     .map((sc) => ({
                       key: sc.value,
                       curriculaLabel: sc.label,
-                      itemsPerCurricula: 0,
+                      itemsPerCurricula:
+                        subcompetenceCounts.find(
+                          (subc) => subc.value === sc.value,
+                        )?.count || 0,
+                      type: "subcompetence",
                       children: metaframework.subcompetenceStatements
                         .filter((scs) => scs.subcompetence === sc.value)
                         .map((scs) => ({
                           key: scs.value,
                           curriculaLabel: scs.label,
-                          itemsPerCurricula: 0,
+                          itemsPerCurricula:
+                            subcompetenceStatementCounts.find(
+                              (subcs) => subcs.value === scs.value,
+                            )?.count || 0,
                         })),
                     })),
                 })),
