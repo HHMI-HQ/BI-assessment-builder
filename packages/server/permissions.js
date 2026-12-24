@@ -607,6 +607,9 @@ const permissions = {
     getCoreConceptsStats: isAdmin,
     getSubdisciplineStats: isAdmin,
     getSubdisciplineStatementStats: isAdmin,
+    getCoreCompetencesStats: isAdmin,
+    getSubcompetenceStats: isAdmin,
+    getSubcompetenceStatementStats: isAdmin,
   },
 }
 

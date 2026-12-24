@@ -1166,6 +1166,238 @@ const getSubdisciplineStatementStats = async (subdiscipline, status = '') => {
   return counts
 }
 
+const getCoreCompetencesStats = async status => {
+  const metadata = await getMetadataOptimized()
+  const course = metadata.frameworks.find(c => c.value === 'introBioForMajors')
+
+  const query = Question.query()
+    .leftJoin(
+      'question_versions',
+      'questions.id',
+      'question_versions.question_id',
+    )
+    .select(
+      'questions.id',
+      'question_versions.submitted',
+      'question_versions.published',
+      'question_versions.courses',
+    )
+    .distinctOn('questions.id')
+    .orderBy([
+      'questions.id',
+      { column: 'question_versions.created', order: 'desc' },
+    ])
+    .first()
+
+  query.as('q1')
+
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .where({ submitted: true })
+    .whereJsonSupersetOf('courses', [{ course: course.id }])
+
+  if (status !== '') {
+    switch (status) {
+      case 'published':
+        parentQuery.where({
+          published: true,
+        })
+        break
+      case 'submitted':
+        parentQuery.where({
+          published: false,
+        })
+        break
+      default:
+        break
+    }
+  }
+
+  const data = await parentQuery
+
+  const counts = data
+    .map(q => q.courses)
+    .flat()
+    .map(c => c.units)
+    .flat()
+    .reduce((acc, { coreCompetence }) => {
+      if (coreCompetence) {
+        const existing = acc.find(item => item.value === coreCompetence)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({
+            value: coreCompetence,
+            count: 1,
+            type: 'coreCompetence',
+          })
+        }
+      }
+      return acc
+    }, [])
+
+  return counts
+}
+
+const getSubcompetenceStats = async (coreCompetence, status = '') => {
+  const query = Question.query()
+    .leftJoin(
+      'question_versions',
+      'questions.id',
+      'question_versions.question_id',
+    )
+    .select(
+      'questions.id',
+      'question_versions.submitted',
+      'question_versions.published',
+      'question_versions.courses',
+    )
+    .distinctOn('questions.id')
+    .orderBy([
+      'questions.id',
+      { column: 'question_versions.created', order: 'desc' },
+    ])
+    .first()
+
+  query.as('q1')
+
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .where({ submitted: true })
+    .whereJsonSupersetOf('courses', [
+      {
+        units: [
+          {
+            coreCompetence,
+          },
+        ],
+      },
+    ])
+
+  if (status !== '') {
+    switch (status) {
+      case 'published':
+        parentQuery.where({
+          published: true,
+        })
+        break
+      case 'submitted':
+        parentQuery.where({
+          published: false,
+        })
+        break
+      default:
+        break
+    }
+  }
+
+  const data = await parentQuery
+
+  const counts = data
+    .map(q => q.courses)
+    .flat()
+    .map(c => c.units)
+    .flat()
+    .reduce((acc, { subcompetence }) => {
+      if (subcompetence) {
+        const existing = acc.find(item => item.value === subcompetence)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({
+            value: subcompetence,
+            count: 1,
+            type: 'subcompetence',
+          })
+        }
+      }
+      return acc
+    }, [])
+
+  return counts
+}
+
+const getSubcompetenceStatementStats = async (subcompetence, status = '') => {
+  const query = Question.query()
+    .leftJoin(
+      'question_versions',
+      'questions.id',
+      'question_versions.question_id',
+    )
+    .select(
+      'questions.id',
+      'question_versions.submitted',
+      'question_versions.published',
+      'question_versions.courses',
+    )
+    .distinctOn('questions.id')
+    .orderBy([
+      'questions.id',
+      { column: 'question_versions.created', order: 'desc' },
+    ])
+    .first()
+
+  query.as('q1')
+
+  const parentQuery = Question.query()
+    .select('*')
+    .from(query)
+    .where({ submitted: true })
+    .whereJsonSupersetOf('courses', [
+      {
+        units: [
+          {
+            subcompetence,
+          },
+        ],
+      },
+    ])
+
+  if (status !== '') {
+    switch (status) {
+      case 'published':
+        parentQuery.where({
+          published: true,
+        })
+        break
+      case 'submitted':
+        parentQuery.where({
+          published: false,
+        })
+        break
+      default:
+        break
+    }
+  }
+
+  const data = await parentQuery
+
+  const counts = data
+    .map(q => q.courses)
+    .flat()
+    .map(c => c.units)
+    .flat()
+    .reduce((acc, { subcompetenceStatement }) => {
+      if (subcompetenceStatement) {
+        const existing = acc.find(item => item.value === subcompetenceStatement)
+        if (existing) {
+          existing.count += 1
+        } else {
+          acc.push({
+            value: subcompetenceStatement,
+            count: 1,
+            type: 'subcompetenceStatement',
+          })
+        }
+      }
+      return acc
+    }, [])
+
+  return counts
+}
+
 module.exports = {
   getItemsPerTopics,
   getItemsPerSubtopic,
@@ -1182,4 +1414,7 @@ module.exports = {
   getCoreConceptsStats,
   getSubdisciplineStats,
   getSubdisciplineStatementStats,
+  getCoreCompetencesStats,
+  getSubcompetenceStats,
+  getSubcompetenceStatementStats,
 }

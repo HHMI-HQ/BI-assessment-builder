@@ -23,4 +23,7 @@ extend type Query {
   getCoreConceptsStats(status: String!): [Stats]!
   getSubdisciplineStats(key: String!, status: String!): [Stats]!
   getSubdisciplineStatementStats(key: String!, status: String!): [Stats]!
+  getCoreCompetencesStats(status: String!): [Stats]!
+  getSubcompetenceStats(key: String!, status: String!): [Stats]!
+  getSubcompetenceStatementStats(key: String!, status: String!): [Stats]!
 }

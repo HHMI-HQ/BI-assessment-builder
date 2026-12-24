@@ -14,6 +14,9 @@ const {
   getCoreConceptsStats,
   getSubdisciplineStats,
   getSubdisciplineStatementStats,
+  getCoreCompetencesStats,
+  getSubcompetenceStats,
+  getSubcompetenceStatementStats,
 } = require('../../controllers/stats.controller')
 
 const getTopicStatsResolver = async (_, { status }) => {
@@ -76,6 +79,18 @@ const getSubdisciplineStatementStatsResolver = async (_, { key, status }) => {
   return getSubdisciplineStatementStats(key, status)
 }
 
+const getCoreCompetencesStatsResolver = async (_, { status }) => {
+  return getCoreCompetencesStats(status)
+}
+
+const getSubcompetenceStatsResolver = async (_, { key, status }) => {
+  return getSubcompetenceStats(key, status)
+}
+
+const getSubcompetenceStatementStatsResolver = async (_, { key, status }) => {
+  return getSubcompetenceStatementStats(key, status)
+}
+
 module.exports = {
   Query: {
     getTopicStats: getTopicStatsResolver,
@@ -93,5 +108,8 @@ module.exports = {
     getCoreConceptsStats: getCoreConceptsStatsResolver,
     getSubdisciplineStats: getSubdisciplineStatsResolver,
     getSubdisciplineStatementStats: getSubdisciplineStatementStatsResolver,
+    getCoreCompetencesStats: getCoreCompetencesStatsResolver,
+    getSubcompetenceStats: getSubcompetenceStatsResolver,
+    getSubcompetenceStatementStats: getSubcompetenceStatementStatsResolver,
   },
 }
