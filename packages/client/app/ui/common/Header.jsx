@@ -496,7 +496,7 @@ const CollapsableMenu = styled.ul`
 
   @media screen and (min-width: ${th("mediaQueries.large")}) {
     background-color: ${darken("colorPrimary", 0.3)};
-    border-radius: 0 0 0 0.5rem;
+    border-radius: 0 0 0 ${th("borderRadius")};
     box-shadow: 0 0 12px #0006, inset 0 0 25px #0004;
     color: ${th("colorBackground")};
     /* left: calc(100% - 250px + ${grid(4)}); */
@@ -560,10 +560,9 @@ const UserMenuButton = styled(Button)`
     &:hover,
     &:focus-visible,
     &:active {
-      background-color: transparent;
-      border: none !important;
-      outline: var(--ant-btn-border-width) var(--ant-btn-border-style)
-        var(--ant-btn-border-color-hover);
+      background-color: ${th("colorBackground")};
+      /* border: none !important; */
+      outline: 2px solid ${th("colorPrimary")};
     }
 
     &[aria-expanded="true"] + ${CollapsableMenu} {
