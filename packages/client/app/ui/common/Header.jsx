@@ -4,7 +4,12 @@ import { Link } from "react-router";
 import PropTypes from "prop-types";
 import styled from "styled-components";
 import { grid, th, darken } from "@coko/client";
-import { EditOutlined, LogoutOutlined, TagsFilled } from "@ant-design/icons";
+import {
+  EditOutlined,
+  LogoutOutlined,
+  TagsFilled,
+  BarChartOutlined,
+} from "@ant-design/icons";
 import logoMobile from "../assets/hhmi-logo-white-sm.svg";
 import manageTeamIcon from "../assets/team.svg";
 import manageUserIcon from "../assets/manageuser.svg";
@@ -491,7 +496,7 @@ const CollapsableMenu = styled.ul`
 
   @media screen and (min-width: ${th("mediaQueries.large")}) {
     background-color: ${darken("colorPrimary", 0.3)};
-    border-radius: 0 0 0 0.5rem;
+    border-radius: 0 0 0 ${th("borderRadius")};
     box-shadow: 0 0 12px #0006, inset 0 0 25px #0004;
     color: ${th("colorBackground")};
     /* left: calc(100% - 250px + ${grid(4)}); */
@@ -555,10 +560,9 @@ const UserMenuButton = styled(Button)`
     &:hover,
     &:focus-visible,
     &:active {
-      background-color: transparent;
-      border: none !important;
-      outline: var(--ant-btn-border-width) var(--ant-btn-border-style)
-        var(--ant-btn-border-color-hover);
+      background-color: ${th("colorBackground")};
+      /* border: none !important; */
+      outline: 2px solid ${th("colorPrimary")};
     }
 
     &[aria-expanded="true"] + ${CollapsableMenu} {
@@ -716,6 +720,13 @@ const createHeaderLinksObject = ({
         onClick,
         renderIf: canManageResources,
         icon: <TagsFilled style={{ margin: "0 .5rem" }} />,
+      },
+      {
+        link: links.stats,
+        text: "Stats",
+        onClick,
+        renderIf: canManageResources,
+        icon: <BarChartOutlined style={{ margin: "0 .5rem" }} />,
       },
       {
         link: links.profile,

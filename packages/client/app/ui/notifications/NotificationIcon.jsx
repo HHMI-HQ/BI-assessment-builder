@@ -50,6 +50,7 @@ const StyledNotificationIcon = styled(Link)`
   background-repeat: no-repeat;
   background-size: 80%;
   border: none;
+  border-radius: ${th("borderRadius")};
   cursor: pointer;
   margin: 0.2rem 0;
   width: 33px;

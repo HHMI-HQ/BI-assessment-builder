@@ -124,6 +124,10 @@ const regexPaths = [
     path: /^\/learning$/,
     name: "Professional Learning",
   },
+  {
+    path: /^\/stats$/,
+    name: "Stats",
+  },
 ];
 
 const SiteHeader = ({ currentUser }) => {
@@ -138,6 +142,7 @@ const SiteHeader = ({ currentUser }) => {
     manageUsers: "/manage-users",
     manageTeams: "/manage-teams",
     manageMetadata: "/manage-metadata",
+    stats: "/stats",
     messages: "/notifications/messages",
     profile: "/profile",
     login: "/login",

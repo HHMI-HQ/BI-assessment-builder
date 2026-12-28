@@ -8,7 +8,7 @@ const TabsStyled = styled(AntTabs)`
   /* the colors will be based on $activebg prop by default */
   --bg-active: ${(p) => p.activebg || th("colorBackgroundHue")};
   --bg-inactive: ${(p) =>
-    p.inactiveBgColor || darken(p.activeBg || "colorBackgroundHue", 0.5)};
+    p.inactiveBgColor || darken(p.activebg || "colorBackgroundHue", 0.5)};
   --color-active: ${(p) => p.activecolor || th("colorPrimary")};
   --color-inactive: ${(p) => p.inactivecolor || p.activecolor || "#999"};
   /* --border: ${(p) => p.border || `1px solid ${th("colorBorder")}}`}; */
@@ -37,7 +37,7 @@ const TabsStyled = styled(AntTabs)`
 
     [role="tabpanel"] {
       height: 100%;
-      margin: auto;
+      /* margin: auto; */
     }
   }
 
