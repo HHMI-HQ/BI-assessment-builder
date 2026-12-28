@@ -50,13 +50,6 @@ const CourseStats = ({
   subcompetenceStatementCounts = [],
 }) => {
   const { metadata } = useMetadata();
-  console.log(metadata);
-  console.log("coreCompetenceCounts");
-  console.log(coreCompetenceCounts);
-  console.log("subcompetenceCounts");
-  console.log(subcompetenceCounts);
-  console.log("subcompetenceStatementCounts");
-  console.log(subcompetenceStatementCounts);
 
   const renderCourseSubitemsL1 = (course) => {
     let units;
