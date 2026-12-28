@@ -447,11 +447,6 @@ const UserList = ({
             loading={loading}
             locale={mergedLocale}
             onChange={onSortChange}
-            //   (p, f, s) => {
-            //   console.log(p)
-            //   console.log(f)
-            //   console.log(s)
-            // }}
             onSearch={onSearch}
             pagination={pagination}
             rowSelection={rowSelection}

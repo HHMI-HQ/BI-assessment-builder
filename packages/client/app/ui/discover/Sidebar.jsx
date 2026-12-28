@@ -1,19 +1,20 @@
-import React, { useEffect } from 'react'
-import PropTypes from 'prop-types'
-import styled from 'styled-components'
-import { grid, th } from '@coko/client'
-import { mapMetadataToSelectOptions } from '../../utilities'
-import { Button, Select, Form } from '../common'
+import React, { useEffect } from "react";
+import PropTypes from "prop-types";
+import styled from "styled-components";
+import { grid, th } from "@coko/client";
+import { mapMetadataToSelectOptions } from "../../utilities";
+import { Button, Select, Form } from "../common";
 import {
   TopicAndSubtopic,
   APCourseMetadata,
   IBCourseMetadata,
   IntroToBioCourseMetadata,
   NGSSCourseMetadata,
-} from '../metadataFields'
+} from "../metadataFields";
 
 const Wrapper = styled.aside`
-  background-color: ${th('colorBackground')};
+  background-color: ${th("colorBackground")};
+  border-left: none;
   height: 100%;
   overflow: hidden;
   padding: ${grid(2)} 0;
@@ -21,37 +22,37 @@ const Wrapper = styled.aside`
   > div {
     height: 100%;
   }
-`
+`;
 
 const StyledHeading = styled.h2`
-  font-size: ${th('fontSizeBase')};
-`
+  font-size: ${th("fontSizeBase")};
+`;
 
 const StyledForm = styled(Form)`
   display: flex;
   flex-direction: column;
   height: 100%;
   justify-content: space-between;
-`
+`;
 
 const FormFieldsContainer = styled.div`
   flex-grow: 1;
   overflow: auto;
   padding: 0 ${grid(4)};
-`
+`;
 
 const Footer = styled.div`
   display: flex;
   justify-content: space-between;
   padding: ${grid(4)} ${grid(2)} 0 ${grid(4)};
-`
+`;
 
-const apCourses = ['apBiology', 'apEnvironmentalScience']
-const ibCourses = ['biBiology', 'biEnvironmentalScience']
-const introBioCourses = ['introBioForNonMajors', 'introBioForMajors']
-const ngss = 'ngss'
+const apCourses = ["apBiology", "apEnvironmentalScience"];
+const ibCourses = ["biBiology", "biEnvironmentalScience"];
+const introBioCourses = ["introBioForNonMajors", "introBioForMajors"];
+const ngss = "ngss";
 
-const Sidebar = props => {
+const Sidebar = (props) => {
   const {
     className,
     text,
@@ -61,32 +62,32 @@ const Sidebar = props => {
     complexItemSetOptions,
     biointeractiveResources,
     presetFilters,
-  } = props
+  } = props;
 
-  const metadataMapper = data => mapMetadataToSelectOptions(data)
+  const metadataMapper = (data) => mapMetadataToSelectOptions(data);
 
   useEffect(() => {
     if (presetFilters) {
       setTimeout(() => {
-        form.setFieldsValue(presetFilters)
-      }, 500)
+        form.setFieldsValue(presetFilters);
+      }, 500);
     }
-  }, [])
+  }, []);
 
   const applyFilters = () => {
-    setFilters(form.getFieldsValue())
-  }
+    setFilters(form.getFieldsValue());
+  };
 
   const clearFilters = () => {
-    form.resetFields()
-  }
+    form.resetFields();
+  };
 
-  const renderCourseFields = getFieldValue => {
-    const selectedCourse = getFieldValue('course')
+  const renderCourseFields = (getFieldValue) => {
+    const selectedCourse = getFieldValue("course");
 
     const courseMetadata = metadata.frameworks.find(
-      f => f.value === selectedCourse,
-    )
+      (f) => f.value === selectedCourse,
+    );
 
     if (apCourses.includes(courseMetadata.textValue)) {
       return (
@@ -96,7 +97,7 @@ const Sidebar = props => {
           getFieldValue={getFieldValue}
           setFieldsValue={form.setFieldsValue}
         />
-      )
+      );
     }
 
     if (ibCourses.includes(courseMetadata.textValue)) {
@@ -107,7 +108,7 @@ const Sidebar = props => {
           getFieldValue={getFieldValue}
           setFieldsValue={form.setFieldsValue}
         />
-      )
+      );
     }
 
     if (introBioCourses.includes(courseMetadata.textValue)) {
@@ -119,7 +120,7 @@ const Sidebar = props => {
           introToBioMeta={metadata.introToBioMeta}
           setFieldsValue={form.setFieldsValue}
         />
-      )
+      );
     }
 
     if (courseMetadata?.textValue === ngss) {
@@ -129,11 +130,11 @@ const Sidebar = props => {
           filterMode
           setFieldsValue={form.setFieldsValue}
         />
-      )
+      );
     }
 
-    return null
-  }
+    return null;
+  };
 
   return (
     <Wrapper className={className}>
@@ -157,9 +158,9 @@ const Sidebar = props => {
                   showSearch
                 />
               </Form.Item>
-              <Form.Item dependencies={['course']} noStyle>
+              <Form.Item dependencies={["course"]} noStyle>
                 {({ getFieldValue }) =>
-                  !!getFieldValue('course') && renderCourseFields(getFieldValue)
+                  !!getFieldValue("course") && renderCourseFields(getFieldValue)
                 }
               </Form.Item>
               <Form.Item label="Item type" name="questionType">
@@ -213,8 +214,8 @@ const Sidebar = props => {
         </Footer>
       </StyledForm>
     </Wrapper>
-  )
-}
+  );
+};
 
 Sidebar.propTypes = {
   /** dispatch method to update filters */
@@ -416,15 +417,15 @@ Sidebar.propTypes = {
     }),
   ),
   presetFilters: PropTypes.shape(),
-}
+};
 
 Sidebar.defaultProps = {
-  text: '',
+  text: "",
   metadata: null,
   form: {},
   complexItemSetOptions: [],
   biointeractiveResources: [],
   presetFilters: null,
-}
+};
 
-export default Sidebar
+export default Sidebar;
